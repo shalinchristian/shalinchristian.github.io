@@ -114,15 +114,6 @@ p {
   gap: 6px;
 }
 
-.brand::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-  box-shadow: 0 0 10px rgba(143, 175, 203, 0.7);
-}
 
 .nav-links {
   display: flex;
