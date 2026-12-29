@@ -37,6 +37,8 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <canvas id="rail-canvas" class="rail-canvas" aria-hidden="true"></canvas>
+
     <header class="site-header" id="top-nav">
       <div class="wrap nav-inner">
         <a href="#home" class="brand">SHALIN CHRISTIAN</a>
@@ -70,36 +72,47 @@
 
     <main>
       <section id="home" class="hero">
-        <canvas id="ast-hero-canvas" class="ast-hero-canvas" aria-hidden="true"></canvas>
-        <div class="wrap hero-inner">
+        <canvas id="hero-circuit" class="hero-circuit" aria-hidden="true"></canvas>
+        <div id="chip-tooltip" class="chip-tooltip" role="tooltip" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">HELLO, I'M SHALIN</p>
-            <h1 class="hero-title">
+            <div class="hero-eyebrow-row reveal-load">
+              <p class="eyebrow">HELLO, I'M SHALIN</p>
+              <canvas
+                class="compiler-glyph glyph-hero"
+                data-glyph="bytecode"
+                width="68"
+                height="22"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+            <h1 class="hero-title reveal-load">
               Selected work <span class="title-dim">and ongoing explorations.</span>
             </h1>
-            <p class="hero-sub">
+            <p class="hero-sub reveal-load">
               A collection of software projects, technical experiments, and other things I've spent time exploring.
             </p>
-            <div class="hero-actions">
+            <div class="hero-actions reveal-load">
               <a href="#projects" class="btn btn-primary">
                 VIEW PROJECTS <span class="btn-arrow-down" aria-hidden="true">↓</span>
               </a>
               <a href="#about" class="btn btn-ghost">ABOUT ME</a>
             </div>
-            <div class="hero-pillars">
+            <div class="hero-pillars reveal-load">
               <div class="pillar"><span class="pillar-dot" aria-hidden="true"></span>INTERFACE</div>
               <div class="pillar"><span class="pillar-dot" aria-hidden="true"></span>DATA</div>
               <div class="pillar"><span class="pillar-dot" aria-hidden="true"></span>SYSTEMS</div>
             </div>
           </div>
+          <div class="hero-board-spacer" aria-hidden="true"></div>
         </div>
       </section>
 
-      <section id="about" class="section">
+      <section id="about" class="section" data-rail="01 about">
         <div class="wrap">
-          <p class="section-eyebrow">ABOUT</p>
-          <div class="bento-about">
-            <div class="bento-card bento-about-copy">
+          <p class="section-eyebrow reveal">ABOUT</p>
+          <div class="about-grid">
+            <div class="about-text reveal">
               <h2 class="section-statement">
                 Working code is a good start. <span class="title-dim title-italic">Knowing why it works is better.</span>
               </h2>
@@ -122,7 +135,14 @@
               </div>
             </div>
 
-            <div class="bento-card bento-code-card">
+            <div class="code-panel-wrap reveal">
+              <canvas
+                class="compiler-glyph glyph-code"
+                data-glyph="tokens"
+                width="136"
+                height="24"
+                aria-hidden="true"
+              ></canvas>
               <div class="code-window" aria-label="system.js">
                 <div class="code-window-bar">
                   <span class="win-dot"></span>
@@ -159,11 +179,20 @@
         </div>
       </section>
 
-      <section id="skills" class="section">
+      <section id="skills" class="section" data-rail="02 skills">
         <div class="wrap">
-          <p class="section-eyebrow">SKILLS</p>
-          <div class="bento-skills">
-            <div class="bento-card skill-tile">
+          <div class="section-head reveal">
+            <p class="section-eyebrow">SKILLS</p>
+            <canvas
+              class="compiler-glyph glyph-inline"
+              data-glyph="ast"
+              width="68"
+              height="28"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+          <div class="skills-table reveal">
+            <div class="skill-row">
               <h3 class="skill-cat">Frontend</h3>
               <div class="skill-tags">
                 <span class="skill-tag">HTML</span>
@@ -175,7 +204,7 @@
                 <span class="skill-tag">jQuery</span>
               </div>
             </div>
-            <div class="bento-card skill-tile">
+            <div class="skill-row">
               <h3 class="skill-cat">Backend</h3>
               <div class="skill-tags">
                 <span class="skill-tag">Spring Boot</span>
@@ -186,7 +215,7 @@
                 <span class="skill-tag">PHP</span>
               </div>
             </div>
-            <div class="bento-card skill-tile">
+            <div class="skill-row">
               <h3 class="skill-cat">Programming Languages</h3>
               <div class="skill-tags">
                 <span class="skill-tag">Java</span>
@@ -195,13 +224,13 @@
                 <span class="skill-tag">Dart</span>
               </div>
             </div>
-            <div class="bento-card skill-tile">
+            <div class="skill-row">
               <h3 class="skill-cat">Mobile</h3>
               <div class="skill-tags">
                 <span class="skill-tag">Flutter</span>
               </div>
             </div>
-            <div class="bento-card skill-tile">
+            <div class="skill-row">
               <h3 class="skill-cat">Databases</h3>
               <div class="skill-tags">
                 <span class="skill-tag">MySQL</span>
@@ -210,7 +239,7 @@
                 <span class="skill-tag">MongoDB</span>
               </div>
             </div>
-            <div class="bento-card skill-tile">
+            <div class="skill-row">
               <h3 class="skill-cat">Machine Learning</h3>
               <div class="skill-tags">
                 <span class="skill-tag">Pandas</span>
@@ -218,7 +247,7 @@
                 <span class="skill-tag">Matplotlib</span>
               </div>
             </div>
-            <div class="bento-card skill-tile skill-tile-wide">
+            <div class="skill-row">
               <h3 class="skill-cat">Tools &amp; Platforms</h3>
               <div class="skill-tags">
                 <span class="skill-tag">Git</span>
@@ -234,11 +263,11 @@
         </div>
       </section>
 
-      <section id="experience" class="section">
+      <section id="experience" class="section" data-rail="03 experience">
         <div class="wrap">
-          <p class="section-eyebrow">EXPERIENCE</p>
-          <div class="bento-two">
-            <article class="bento-card exp-card">
+          <p class="section-eyebrow reveal">EXPERIENCE</p>
+          <div class="timeline-list">
+            <article class="timeline-row timeline-row-cert reveal" data-rail-sub="E1 gssoc">
               <p class="timeline-date">May 2026 - August 2026</p>
               <div class="timeline-body">
                 <h3 class="timeline-role">Contributor</h3>
@@ -252,7 +281,7 @@
                 <span class="cert-label">Certificate &#8599;</span>
               </a>
             </article>
-            <article class="bento-card exp-card">
+            <article class="timeline-row timeline-row-cert reveal" data-rail-sub="E2 gdg">
               <p class="timeline-date">February 2026 - 7 days</p>
               <div class="timeline-body">
                 <h3 class="timeline-role">Contributor - TechSprint Hackathon</h3>
@@ -270,11 +299,11 @@
         </div>
       </section>
 
-      <section id="education" class="section">
+      <section id="education" class="section" data-rail="04 education">
         <div class="wrap">
-          <p class="section-eyebrow">EDUCATION</p>
-          <div class="bento-two">
-            <article class="bento-card edu-card">
+          <p class="section-eyebrow reveal">EDUCATION</p>
+          <div class="timeline-list">
+            <article class="timeline-row reveal" data-rail-sub="D1 mca">
               <p class="timeline-date">2025-2027</p>
               <div class="timeline-body">
                 <h3 class="timeline-role">Master's Degree in Computer Applications</h3>
@@ -284,7 +313,7 @@
                 </p>
               </div>
             </article>
-            <article class="bento-card edu-card">
+            <article class="timeline-row reveal" data-rail-sub="D2 bca">
               <p class="timeline-date">2022-2025</p>
               <div class="timeline-body">
                 <h3 class="timeline-role">Bachelor's Degree in Computer Applications</h3>
@@ -298,14 +327,28 @@
         </div>
       </section>
 
-      <section id="projects" class="section">
+      <section id="projects" class="section" data-rail="05 projects">
         <div class="wrap">
-          <p class="section-eyebrow">PROJECTS</p>
+          <div class="section-head reveal">
+            <p class="section-eyebrow">PROJECTS</p>
+            <canvas
+              class="compiler-glyph glyph-inline"
+              data-glyph="stack"
+              width="64"
+              height="26"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+
           <p class="project-state" id="projects-status" aria-live="polite" hidden></p>
           <div class="projects-grid" id="projects-grid">
-            <article class="bento-card project-card project-featured">
+            <article class="project-card project-featured reveal" data-rail-sub="U1 resqora">
               <div class="project-visual">
-                <canvas class="project-canvas" data-project="resqora" data-lang="Java" aria-hidden="true"></canvas>
+                <canvas
+                  class="project-canvas"
+                  data-project="resqora" data-lang="Java"
+                  aria-hidden="true"
+                ></canvas>
               </div>
               <div class="project-content">
                 <div class="project-title-row">
@@ -315,19 +358,33 @@
                   A full-stack resume analysis platform built with Spring Boot, PostgreSQL, and React, focused on structured resume extraction and intelligent analysis.
                 </p>
                 <div class="project-links">
-                  <a href="https://github.com/shalinchristian/Resqora" target="_blank" rel="noreferrer" class="pill-link">
+                  <a
+                    href="https://github.com/shalinchristian/Resqora"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="pill-link"
+                  >
                     REPOSITORY <span class="arrow-right" aria-hidden="true">→</span>
                   </a>
-                  <a href="https://resqora.xyz" target="_blank" rel="noreferrer" class="live-link">
+                  <a
+                    href="https://resqora.xyz"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="live-link"
+                  >
                     <span class="live-dot" aria-hidden="true"></span>LIVE SITE
                   </a>
                 </div>
               </div>
             </article>
 
-            <article class="bento-card project-card">
+            <article class="project-card reveal" data-rail-sub="U2..U4">
               <div class="project-visual project-visual-sm">
-                <canvas class="project-canvas" data-project="jobfit" data-lang="C#" aria-hidden="true"></canvas>
+                <canvas
+                  class="project-canvas"
+                  data-project="jobfit" data-lang="C#"
+                  aria-hidden="true"
+                ></canvas>
               </div>
               <div class="project-content">
                 <h3 class="project-title">JobFit</h3>
@@ -335,16 +392,25 @@
                   A simple job application tracker built with ASP.NET Core MVC and SQL Server. Sign up, add the jobs you've applied to, and filter them by status.
                 </p>
                 <div class="project-links">
-                  <a href="https://github.com/shalinchristian/JobFit" target="_blank" rel="noreferrer" class="pill-link">
+                  <a
+                    href="https://github.com/shalinchristian/JobFit"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="pill-link"
+                  >
                     REPOSITORY <span class="arrow-right" aria-hidden="true">→</span>
                   </a>
                 </div>
               </div>
             </article>
 
-            <article class="bento-card project-card">
+            <article class="project-card reveal">
               <div class="project-visual project-visual-sm">
-                <canvas class="project-canvas" data-project="nestify" data-lang="PHP" aria-hidden="true"></canvas>
+                <canvas
+                  class="project-canvas"
+                  data-project="nestify" data-lang="PHP"
+                  aria-hidden="true"
+                ></canvas>
               </div>
               <div class="project-content">
                 <h3 class="project-title">Nestify</h3>
@@ -352,16 +418,25 @@
                   A PHP 8 and MySQL rental marketplace connecting property seekers with agents through searchable property listings, photo uploads, favorites, OTP email verification, messaging, and dedicated user and agent dashboards.
                 </p>
                 <div class="project-links">
-                  <a href="https://github.com/shalinchristian/Nestify" target="_blank" rel="noreferrer" class="pill-link">
+                  <a
+                    href="https://github.com/shalinchristian/Nestify"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="pill-link"
+                  >
                     REPOSITORY <span class="arrow-right" aria-hidden="true">→</span>
                   </a>
                 </div>
               </div>
             </article>
 
-            <article class="bento-card project-card">
+            <article class="project-card reveal">
               <div class="project-visual project-visual-sm">
-                <canvas class="project-canvas" data-project="retaillens" data-lang="Python" aria-hidden="true"></canvas>
+                <canvas
+                  class="project-canvas"
+                  data-project="retaillens" data-lang="Python"
+                  aria-hidden="true"
+                ></canvas>
               </div>
               <div class="project-content">
                 <h3 class="project-title">RetailLens</h3>
@@ -369,7 +444,12 @@
                   A retail analytics case study covering data cleaning, exploratory data analysis, sales insights, and interactive dashboard development using Python, Excel, and Power BI.
                 </p>
                 <div class="project-links">
-                  <a href="https://github.com/shalinchristian/RetailLens" target="_blank" rel="noreferrer" class="pill-link">
+                  <a
+                    href="https://github.com/shalinchristian/RetailLens"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="pill-link"
+                  >
                     REPOSITORY <span class="arrow-right" aria-hidden="true">→</span>
                   </a>
                 </div>
@@ -379,28 +459,38 @@
         </div>
       </section>
 
-      <section id="contact" class="section contact-section">
+      <section id="contact" class="section contact-section" data-rail="06 contact">
         <div class="wrap">
-          <div class="bento-card contact-card">
-            <p class="section-eyebrow">CONTACT</p>
-            <h2 class="contact-headline">
-              For professional <span class="title-dim">inquiries.</span>
-            </h2>
-            <p class="body-copy contact-copy">
-              For questions about my work, project discussions, or professional correspondence, email is the most direct way to reach me.
-            </p>
-            <div class="contact-actions">
-              <a href="mailto:shalinchristian71@gmail.com" class="btn btn-primary">EMAIL ME</a>
-              <a href="https://github.com/shalinchristian" target="_blank" rel="noreferrer" class="btn btn-ghost">
-                GITHUB
-              </a>
-            </div>
+          <p class="section-eyebrow reveal">CONTACT</p>
+          <h2 class="contact-headline reveal">
+            For professional <span class="title-dim">inquiries.</span>
+          </h2>
+          <p class="body-copy contact-copy reveal">
+            For questions about my work, project discussions, or professional correspondence, email is the most direct way to reach me.
+          </p>
+          <div class="contact-actions reveal">
+            <a href="mailto:shalinchristian71@gmail.com" class="btn btn-primary">EMAIL ME</a>
+            <a
+              href="https://github.com/shalinchristian"
+              target="_blank"
+              rel="noreferrer"
+              class="btn btn-ghost"
+            >
+              GITHUB
+            </a>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
+      <canvas
+        class="compiler-glyph glyph-footer"
+        data-glyph="steam"
+        width="44"
+        height="34"
+        aria-hidden="true"
+      ></canvas>
       <div class="wrap footer-inner">
         <p class="footer-copy">Copyright 2026 Shalin Christian</p>
         <div class="footer-links">
