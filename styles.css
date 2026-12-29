@@ -415,28 +415,39 @@ body.cursor-hover .cursor-dot {
   min-height: 460px;
 }
 
-/* Pixel-art sprites */
-.pixel-sprite {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+/* Compiler & JVM telemetry glyphs */
+.compiler-glyph {
   display: block;
   flex-shrink: 0;
 }
 
-.sprite-code {
+.glyph-hero {
+  width: 68px;
+  height: 22px;
+}
+
+.glyph-code {
+  width: 136px;
+  height: 24px;
   margin-left: auto;
-  margin-bottom: -4px;
-  margin-right: 18px;
+  margin-bottom: 6px;
+  margin-right: 6px;
   position: relative;
   z-index: 2;
 }
 
-.sprite-footer {
+.glyph-inline {
+  opacity: 0.92;
+}
+
+.glyph-footer {
+  width: 44px;
+  height: 34px;
   position: absolute;
   left: 50%;
   bottom: 100%;
   transform: translateX(-50%);
-  margin-bottom: -2px;
+  margin-bottom: 4px;
 }
 
 /* Shared section rhythm */
@@ -739,6 +750,33 @@ body.cursor-hover .cursor-dot {
 }
 
 /* Projects */
+.project-state {
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.project-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.project-language {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+}
+
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

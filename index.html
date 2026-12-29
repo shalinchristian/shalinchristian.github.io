@@ -80,10 +80,10 @@
             <div class="hero-eyebrow-row reveal-load">
               <p class="eyebrow">HELLO, I'M SHALIN</p>
               <canvas
-                class="pixel-sprite sprite-hero"
-                data-sprite="jvm"
-                width="42"
-                height="42"
+                class="compiler-glyph glyph-hero"
+                data-glyph="bytecode"
+                width="68"
+                height="22"
                 aria-hidden="true"
               ></canvas>
             </div>
@@ -138,10 +138,10 @@
 
             <div class="code-panel-wrap reveal">
               <canvas
-                class="pixel-sprite sprite-code"
-                data-sprite="lexer"
-                width="48"
-                height="36"
+                class="compiler-glyph glyph-code"
+                data-glyph="tokens"
+                width="136"
+                height="24"
                 aria-hidden="true"
               ></canvas>
               <div class="code-window" aria-label="system.js">
@@ -185,10 +185,10 @@
           <div class="section-head reveal">
             <p class="section-eyebrow">SKILLS</p>
             <canvas
-              class="pixel-sprite sprite-inline"
-              data-sprite="ast"
-              width="42"
-              height="36"
+              class="compiler-glyph glyph-inline"
+              data-glyph="ast"
+              width="68"
+              height="28"
               aria-hidden="true"
             ></canvas>
           </div>
@@ -325,20 +325,21 @@
           <div class="section-head reveal">
             <p class="section-eyebrow">PROJECTS</p>
             <canvas
-              class="pixel-sprite sprite-inline"
-              data-sprite="jit"
-              width="45"
-              height="36"
+              class="compiler-glyph glyph-inline"
+              data-glyph="stack"
+              width="64"
+              height="26"
               aria-hidden="true"
             ></canvas>
           </div>
 
-          <div class="projects-grid">
+          <p class="project-state" id="projects-status" aria-live="polite" hidden></p>
+          <div class="projects-grid" id="projects-grid">
             <article class="project-card project-featured reveal" data-rail-sub="U1 resqora">
               <div class="project-visual">
                 <canvas
                   class="project-canvas"
-                  data-project="resqora"
+                  data-project="resqora" data-lang="Java"
                   aria-hidden="true"
                 ></canvas>
               </div>
@@ -374,7 +375,7 @@
               <div class="project-visual project-visual-sm">
                 <canvas
                   class="project-canvas"
-                  data-project="jobfit"
+                  data-project="jobfit" data-lang="C#"
                   aria-hidden="true"
                 ></canvas>
               </div>
@@ -400,7 +401,7 @@
               <div class="project-visual project-visual-sm">
                 <canvas
                   class="project-canvas"
-                  data-project="nestify"
+                  data-project="nestify" data-lang="PHP"
                   aria-hidden="true"
                 ></canvas>
               </div>
@@ -426,7 +427,7 @@
               <div class="project-visual project-visual-sm">
                 <canvas
                   class="project-canvas"
-                  data-project="retaillens"
+                  data-project="retaillens" data-lang="Python"
                   aria-hidden="true"
                 ></canvas>
               </div>
@@ -477,10 +478,10 @@
 
     <footer class="site-footer">
       <canvas
-        class="pixel-sprite sprite-footer"
-        data-sprite="sleepy"
-        width="45"
-        height="54"
+        class="compiler-glyph glyph-footer"
+        data-glyph="steam"
+        width="44"
+        height="34"
         aria-hidden="true"
       ></canvas>
       <div class="wrap footer-inner">

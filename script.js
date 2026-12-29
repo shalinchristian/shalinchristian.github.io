@@ -363,6 +363,7 @@
   }
 
   // 5. Left vertical circuit trace rail (desktop)
+  let redrawRail = () => {};
   const railCanvas = document.getElementById("rail-canvas");
   if (railCanvas) {
     const rctx = railCanvas.getContext("2d");
@@ -456,83 +457,252 @@
       drawRail();
     });
     window.addEventListener("scroll", drawRail, { passive: true });
+    redrawRail = drawRail;
   }
 
-  // 6. Mini procedural schematic canvases for Project cards
-  const projConfigs = {
-    resqora: {
-      nodes: [
-        { x: 0.16, y: 0.5, label: "PDF", sub: "upload" },
-        { x: 0.42, y: 0.28, label: "parser", sub: "extract" },
-        { x: 0.42, y: 0.72, label: "Spring", sub: "API" },
-        { x: 0.68, y: 0.5, label: "Postgres", sub: "store" },
-        { x: 0.88, y: 0.5, label: "React", sub: "score" },
-      ],
-      edges: [
+  // 6. Dynamic GitHub projects + data-driven mini circuit schematics
+  const GITHUB_USER = "shalinchristian";
+  const CACHE_PREFIX = "gh_repo_v1:";
+  const CACHE_TTL_MS = 30 * 60 * 1000;
+  const RATE_LIMIT_KEY = "gh_api_rl_until";
+
+  const LANG_COLORS = {
+    java: "#5cd6a0",
+    kotlin: "#5cd6a0",
+    scala: "#5cd6a0",
+    "c#": "#e07a5f",
+    python: "#e07a5f",
+    "jupyter notebook": "#e07a5f",
+    rust: "#e07a5f",
+    php: "#7aa8e8",
+    javascript: "#7aa8e8",
+    typescript: "#7aa8e8",
+    go: "#7aa8e8",
+  };
+
+  function pickAccent(lang, name) {
+    const key = String(lang || "").toLowerCase();
+    if (LANG_COLORS[key]) return LANG_COLORS[key];
+    const palette = ["#5cd6a0", "#e07a5f", "#7aa8e8"];
+    let hash = 0;
+    const s = String(name || "repo");
+    for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+    return palette[hash % palette.length];
+  }
+
+  function shortLabel(str, maxLen) {
+    const clean = String(str || "").trim();
+    if (clean.length <= maxLen) return clean;
+    return clean.slice(0, maxLen - 1) + "…";
+  }
+
+  function ecosystemHint(lang, textBlob) {
+    const l = String(lang || "").toLowerCase();
+    const blob = String(textBlob || "").toLowerCase();
+    if (l === "java") return blob.includes("spring") ? { label: "Spring", sub: "JVM" } : { label: "Java", sub: "JVM" };
+    if (l === "c#") return blob.includes("asp.net") || blob.includes("mvc") ? { label: "ASP.NET", sub: "C#" } : { label: "C#", sub: ".NET" };
+    if (l === "tsql" || l === "plpgsql") return { label: "SQL", sub: "store" };
+    if (l === "php") return { label: "PHP", sub: "server" };
+    if (l === "python") return blob.includes("pandas") || blob.includes("eda") || blob.includes("analytics") ? { label: "Python", sub: "pandas" } : { label: "Python", sub: "runtime" };
+    if (l === "jupyter notebook") return { label: "Notebook", sub: "EDA" };
+    if (l === "javascript") return blob.includes("react") ? { label: "React", sub: "JS" } : { label: "JS", sub: "client" };
+    if (l === "typescript") return blob.includes("react") ? { label: "React", sub: "TS" } : { label: "TS", sub: "typed" };
+    if (l === "dockerfile") return { label: "Docker", sub: "build" };
+    if (l === "html") return { label: "HTML", sub: "markup" };
+    if (l === "css" || l === "scss") return { label: "CSS", sub: "style" };
+    if (l === "go") return { label: "Go", sub: "binary" };
+    if (l === "rust") return { label: "Rust", sub: "LLVM" };
+    if (l === "c++") return { label: "C++", sub: "native" };
+    return { label: shortLabel(lang || "Core", 9), sub: "module" };
+  }
+
+  function detectStackExtras(topics, description, existingLabels) {
+    const extras = [];
+    const seen = new Set(existingLabels.map((s) => s.toLowerCase()));
+    const blob = ((topics || []).join(" ") + " " + (description || "")).toLowerCase();
+
+    const candidates = [
+      { test: "postgres", label: "Postgres", sub: "DB" },
+      { test: "mysql", label: "MySQL", sub: "DB" },
+      { test: "mongodb", label: "MongoDB", sub: "NoSQL" },
+      { test: "sql server", label: "SQL Srv", sub: "DB" },
+      { test: "redis", label: "Redis", sub: "cache" },
+      { test: "spring", label: "Spring", sub: "API" },
+      { test: "react", label: "React", sub: "UI" },
+      { test: "power bi", label: "PowerBI", sub: "dash" },
+      { test: "excel", label: "Excel", sub: "data" },
+      { test: "docker", label: "Docker", sub: "deploy" },
+    ];
+
+    for (const topic of topics || []) {
+      const t = shortLabel(topic, 9);
+      if (t && !seen.has(t.toLowerCase()) && extras.length < 2) {
+        seen.add(t.toLowerCase());
+        extras.push({ label: t, sub: "topic", share: 0.22 });
+      }
+    }
+
+    for (const c of candidates) {
+      if (blob.includes(c.test) && !seen.has(c.label.toLowerCase())) {
+        seen.add(c.label.toLowerCase());
+        extras.push({ label: c.label, sub: c.sub, share: 0.24 });
+      }
+    }
+    return extras;
+  }
+
+  function buildDynamicSchematic(repo, isFeatured) {
+    const blob = ((repo.topics || []).join(" ") + " " + (repo.description || "")).toLowerCase();
+    let entries = [];
+
+    if (repo.languageBytes && typeof repo.languageBytes === "object") {
+      const pairs = Object.entries(repo.languageBytes)
+        .filter(([, bytes]) => typeof bytes === "number" && bytes > 0)
+        .sort((a, b) => b[1] - a[1]);
+      const total = pairs.reduce((acc, [, b]) => acc + b, 0);
+      if (total > 0) {
+        entries = pairs.map(([lang, bytes]) => ({
+          lang,
+          share: bytes / total,
+          exactPct:
+            pairs.length > 1
+              ? (bytes / total) * 100 < 1
+                ? "<1"
+                : String(Math.min(99, Math.round((bytes / total) * 100)))
+              : "100",
+        }));
+      }
+    }
+
+    if (entries.length === 0 && Array.isArray(repo.languages) && repo.languages.length > 0) {
+      const weights = repo.languages.map((_, idx) => Math.pow(0.58, idx));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      entries = repo.languages.map((lang, idx) => ({
+        lang,
+        share: weights[idx] / sum,
+        exactPct: null,
+      }));
+    }
+
+    if (entries.length === 0 && (repo.primaryLanguage || repo.language || repo.fallbackLang)) {
+      const primary = repo.primaryLanguage || repo.language || repo.fallbackLang;
+      entries = [{ lang: primary, share: 0.65, exactPct: null }];
+    }
+
+    const primaryLang = entries[0] ? entries[0].lang : repo.fallbackLang || "";
+    const color = pickAccent(primaryLang, repo.name);
+
+    const maxNodes = isFeatured ? 5 : 3;
+    const rawNodes = [];
+    const usedLabels = new Set();
+
+    for (const entry of entries) {
+      if (rawNodes.length >= (isFeatured ? 3 : 2)) break;
+      const hint = ecosystemHint(entry.lang, blob);
+      if (usedLabels.has(hint.label.toLowerCase())) continue;
+      usedLabels.add(hint.label.toLowerCase());
+      rawNodes.push({
+        label: hint.label,
+        sub: entry.exactPct != null ? entry.exactPct + "%" : hint.sub,
+        share: entry.share,
+      });
+    }
+
+    const extras = detectStackExtras(repo.topics, repo.description, Array.from(usedLabels));
+    for (const ex of extras) {
+      if (rawNodes.length >= maxNodes) break;
+      usedLabels.add(ex.label.toLowerCase());
+      rawNodes.push(ex);
+    }
+
+    if (rawNodes.length < maxNodes && repo.homepage) {
+      rawNodes.push({ label: "Live", sub: "deploy", share: 0.25 });
+    }
+
+    const fallbacks = [
+      { label: "src", sub: "input", share: 0.25 },
+      { label: "core", sub: "logic", share: 0.4 },
+      { label: "out", sub: "build", share: 0.25 },
+    ];
+    for (const fb of fallbacks) {
+      if (rawNodes.length >= (isFeatured ? 4 : 3)) break;
+      if (!usedLabels.has(fb.label)) {
+        rawNodes.push(fb);
+      }
+    }
+
+    const count = rawNodes.length;
+    let layout;
+    let edges;
+    if (count >= 5) {
+      layout = [
+        { x: 0.14, y: 0.5 },
+        { x: 0.39, y: 0.28 },
+        { x: 0.39, y: 0.72 },
+        { x: 0.65, y: 0.5 },
+        { x: 0.87, y: 0.5 },
+      ];
+      edges = [
         [0, 1],
         [0, 2],
         [1, 3],
         [2, 3],
         [3, 4],
-      ],
-      color: "#5cd6a0",
-    },
-    jobfit: {
-      nodes: [
-        { x: 0.18, y: 0.5, label: "Auth", sub: "MVC" },
-        { x: 0.5, y: 0.5, label: "ASP.NET", sub: "filter" },
-        { x: 0.82, y: 0.5, label: "SQL", sub: "status" },
-      ],
-      edges: [
-        [0, 1],
-        [1, 2],
-      ],
-      color: "#e07a5f",
-    },
-    nestify: {
-      nodes: [
-        { x: 0.18, y: 0.5, label: "Search", sub: "PHP 8" },
-        { x: 0.5, y: 0.34, label: "OTP", sub: "verify" },
-        { x: 0.5, y: 0.7, label: "Chat", sub: "agents" },
-        { x: 0.82, y: 0.5, label: "MySQL", sub: "listings" },
-      ],
-      edges: [
+      ];
+    } else if (count === 4) {
+      layout = [
+        { x: 0.16, y: 0.5 },
+        { x: 0.48, y: 0.3 },
+        { x: 0.48, y: 0.72 },
+        { x: 0.83, y: 0.5 },
+      ];
+      edges = [
         [0, 1],
         [0, 2],
         [1, 3],
         [2, 3],
-      ],
-      color: "#7aa8e8",
-    },
-    retaillens: {
-      nodes: [
-        { x: 0.18, y: 0.5, label: "CSV", sub: "clean" },
-        { x: 0.5, y: 0.5, label: "Python", sub: "EDA" },
-        { x: 0.82, y: 0.5, label: "PowerBI", sub: "insights" },
-      ],
-      edges: [
+      ];
+    } else {
+      layout = [
+        { x: 0.18, y: 0.5 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.82, y: 0.5 },
+      ];
+      edges = [
         [0, 1],
         [1, 2],
-      ],
-      color: "#e07a5f",
-    },
-  };
+      ];
+    }
 
-  const projCanvases = Array.from(document.querySelectorAll(".project-canvas")).map((canvas) => {
-    const key = canvas.getAttribute("data-project");
-    const cfg = projConfigs[key];
-    return { canvas, ctx: canvas.getContext("2d"), cfg, t: Math.random() };
-  });
+    const nodes = layout.map((pos, i) => ({
+      x: pos.x,
+      y: pos.y,
+      label: rawNodes[i].label,
+      sub: rawNodes[i].sub,
+      share: Math.max(0.12, Math.min(1, rawNodes[i].share || 0.3)),
+    }));
+
+    const weightedEdges = edges.map(([a, b]) => {
+      const share = Math.max(nodes[a].share, nodes[b].share);
+      return { from: a, to: b, rate: 0.22 + share * 0.34 };
+    });
+
+    return { nodes, edges: weightedEdges, color };
+  }
+
+  let projCanvasItems = [];
 
   function drawProjectCanvas(item, dt) {
     const { canvas, ctx, cfg } = item;
-    if (!cfg) return;
+    if (!cfg || !ctx) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width;
@@ -547,11 +717,12 @@
       }
     }
 
-    if (!prefersReduced) item.t = (item.t + dt * 0.28) % 1;
+    const targetBoost = item.hovered ? 2.5 : 1.0;
+    item.boost += (targetBoost - item.boost) * Math.min(1, dt * 8 || 0.2);
 
-    cfg.edges.forEach(([ai, bi], idx) => {
-      const a = cfg.nodes[ai];
-      const b = cfg.nodes[bi];
+    cfg.edges.forEach((edge, idx) => {
+      const a = cfg.nodes[edge.from];
+      const b = cfg.nodes[edge.to];
       const ax = a.x * w;
       const ay = a.y * h;
       const bx = b.x * w;
@@ -563,12 +734,16 @@
       ctx.lineTo(mx, ay);
       ctx.lineTo(mx, by);
       ctx.lineTo(bx, by);
-      ctx.strokeStyle = "rgba(138, 148, 166, 0.24)";
+      ctx.strokeStyle = item.hovered ? "rgba(138, 148, 166, 0.4)" : "rgba(138, 148, 166, 0.24)";
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      const u = (item.t + idx * 0.27) % 1;
-      let px, py;
+      if (!prefersReduced) {
+        item.edgePhase[idx] = (item.edgePhase[idx] + dt * edge.rate * item.boost) % 1;
+      }
+      const u = item.edgePhase[idx];
+      let px;
+      let py;
       if (u < 0.35) {
         const k = u / 0.35;
         px = ax + (mx - ax) * k;
@@ -584,19 +759,22 @@
       }
 
       ctx.beginPath();
-      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.arc(px, py, item.hovered ? 3 : 2.5, 0, Math.PI * 2);
       ctx.fillStyle = cfg.color;
       ctx.fill();
     });
 
-    const bw = w > 420 ? 74 : 60;
-    const bh = w > 420 ? 38 : 32;
+    const baseBw = w > 420 ? 70 : 56;
+    const baseBh = w > 420 ? 36 : 30;
     cfg.nodes.forEach((n) => {
+      const scale = 0.9 + Math.min(n.share, 0.85) * 0.28;
+      const bw = Math.round(baseBw * scale);
+      const bh = Math.round(baseBh * (0.94 + Math.min(n.share, 0.85) * 0.16));
       const nx = n.x * w - bw / 2;
       const ny = n.y * h - bh / 2;
       ctx.fillStyle = "#0b0f15";
-      ctx.strokeStyle = "rgba(56, 68, 88, 0.9)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = n.share >= 0.45 ? cfg.color : "rgba(56, 68, 88, 0.9)";
+      ctx.lineWidth = n.share >= 0.45 ? 1.2 : 1;
       ctx.beginPath();
       ctx.roundRect(nx, ny, bw, bh, 4);
       ctx.fill();
@@ -613,193 +791,562 @@
     });
   }
 
-  projCanvases.forEach((item) => drawProjectCanvas(item, 0));
+  function initProjectCanvases(repoList) {
+    const cards = Array.from(document.querySelectorAll("#projects-grid .project-card"));
+    projCanvasItems = cards
+      .map((card, idx) => {
+        const canvas = card.querySelector(".project-canvas");
+        if (!canvas) return null;
+        const isFeatured = card.classList.contains("project-featured");
+        const repo =
+          repoList && repoList[idx]
+            ? repoList[idx]
+            : {
+                name: (card.querySelector(".project-title")?.textContent || "").trim(),
+                description: (card.querySelector(".body-copy")?.textContent || "").trim(),
+                fallbackLang: canvas.getAttribute("data-lang") || "",
+                homepage: card.querySelector(".live-link")?.getAttribute("href") || null,
+                topics: [],
+              };
+        const cfg = buildDynamicSchematic(repo, isFeatured);
+        const item = {
+          canvas,
+          ctx: canvas.getContext("2d"),
+          cfg,
+          edgePhase: cfg.edges.map((_, i) => (i * 0.27 + Math.random() * 0.3) % 1),
+          hovered: false,
+          boost: 1.0,
+        };
+        card.addEventListener("mouseenter", () => {
+          item.hovered = true;
+        });
+        card.addEventListener("mouseleave", () => {
+          item.hovered = false;
+        });
+        return item;
+      })
+      .filter(Boolean);
+
+    projCanvasItems.forEach((item) => drawProjectCanvas(item, 0));
+  }
+
+  initProjectCanvases(null);
+
   if (!prefersReduced) {
     let lastP = performance.now();
     function loopProjects(now) {
       const dt = Math.min((now - lastP) / 1000, 0.05);
       lastP = now;
-      projCanvases.forEach((item) => drawProjectCanvas(item, dt));
+      projCanvasItems.forEach((item) => drawProjectCanvas(item, dt));
       requestAnimationFrame(loopProjects);
     }
     requestAnimationFrame(loopProjects);
   }
 
-  // 7. Original tiny pixel-art compiler/interpreter sprites
-  const palette = {
-    ".": null,
-    K: "#121722",
-    W: "#f4f6f9",
-    G: "#5cd6a0",
-    C: "#e07a5f",
-    B: "#7aa8e8",
-    S: "#8a94a6",
-    D: "#2b3648",
-  };
-
-  const sprites = {
-    jvm: [
-      [
-        ".....CC.....",
-        ".....C......",
-        "...DDDDDD...",
-        "..DGGGGGGD..",
-        "..DGWGGWGD..",
-        "..DGKGGKGD..",
-        "..DGGGGGGD..",
-        "..DGGCCGGD..",
-        "...DDDDDD...",
-        "....D..D....",
-        "...DD..DD...",
-      ],
-      [
-        ".....CC.....",
-        "......C.....",
-        "...DDDDDD...",
-        "..DGGGGGGD..",
-        "..DGKGGKGD..",
-        "..DGKGGKGD..",
-        "..DGGGGGGD..",
-        "..DGGCCGGD..",
-        "...DDDDDD...",
-        "...D....D...",
-        "..DD....DD..",
-      ],
-    ],
-    lexer: [
-      [
-        "..D......D..",
-        ".DDDDDDDDDD.",
-        ".DCCCCCCCCD.",
-        ".DCWWCCWWCD.",
-        ".DCKKCCKKCD.",
-        ".DCCCCCCCCD.",
-        ".DDDDDDDDDD.",
-        "...D....D...",
-        "..DD....DD..",
-      ],
-      [
-        "..D......D..",
-        ".DDDDDDDDDD.",
-        ".DCCCCCCCCD.",
-        ".DCKKCCWWCD.",
-        ".DCWWCCKKCD.",
-        ".DCCCCCCCCD.",
-        ".DDDDDDDDDD.",
-        "....D..D....",
-        "...DD..DD...",
-      ],
-    ],
-    ast: [
-      [
-        "....BBBB....",
-        "...BWWWWB...",
-        "...BKWWKB...",
-        "....BBBB....",
-        ".....DD.....",
-        "..DDDDDDDD..",
-        "..D......D..",
-        ".GGG....CCC.",
-        ".GGG....CCC.",
-      ],
-      [
-        "....BBBB....",
-        "...BWWWWB...",
-        "...BWWWWB...",
-        "....BBBB....",
-        ".....DD.....",
-        "..DDDDDDDD..",
-        "..D......D..",
-        ".CCC....GGG.",
-        ".CCC....GGG.",
-      ],
-    ],
-    jit: [
-      [
-        ".....GG.....",
-        "....GGGG....",
-        "..DDDDDDDD..",
-        ".DBBBBBBBBD.",
-        ".DBWWBBWWBD.",
-        ".DBKKBBKKBD.",
-        ".DBBBBBBBBD.",
-        "..DDDDDDDD..",
-        "...D....D...",
-      ],
-      [
-        "....GGGG....",
-        ".....GG.....",
-        "..DDDDDDDD..",
-        ".DBBBBBBBBD.",
-        ".DBWWBBWWBD.",
-        ".DBKKBBKKBD.",
-        ".DBBCCCCBBD.",
-        "..DDDDDDDD..",
-        "....D..D....",
-      ],
-    ],
-    sleepy: [
-      [
-        "........SSS.",
-        ".........S..",
-        "........SSS.",
-        "............",
-        "...DDDDDD...",
-        "..DGGGGGGD..",
-        "..DGKGGKGD..",
-        "..DGGGGGGD..",
-        "..DGGDDGGD..",
-        "...DDDDDD...",
-        "....D..D....",
-      ],
-      [
-        "............",
-        "......SSS...",
-        ".......S....",
-        "......SSS...",
-        "...DDDDDD...",
-        "..DGGGGGGD..",
-        "..DGKGGKGD..",
-        "..DGGGGGGD..",
-        "..DGGDDGGD..",
-        "...DDDDDD...",
-        "....D..D....",
-      ],
-    ],
-  };
-
-  const spriteEls = Array.from(document.querySelectorAll(".pixel-sprite"));
-  let spriteFrame = 0;
-
-  function renderSprites() {
-    spriteEls.forEach((canvas) => {
-      const name = canvas.getAttribute("data-sprite");
-      const frames = sprites[name];
-      if (!frames) return;
-      const grid = frames[spriteFrame % frames.length];
-      const ctx = canvas.getContext("2d");
-      const px = 3;
-      const gw = grid[0].length * px;
-      const gh = grid.length * px;
-      const ox = Math.floor((canvas.width - gw) / 2);
-      const oy = Math.floor((canvas.height - gh) / 2);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let r = 0; r < grid.length; r++) {
-        for (let c = 0; c < grid[r].length; c++) {
-          const col = palette[grid[r][c]];
-          if (!col) continue;
-          ctx.fillStyle = col;
-          ctx.fillRect(ox + c * px, oy + r * px, px, px);
-        }
-      }
-    });
+  function readSessionCache(key) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.exp > Date.now()) return parsed.val;
+      sessionStorage.removeItem(key);
+    } catch (_) {}
+    return null;
   }
 
-  renderSprites();
-  if (!prefersReduced) {
-    setInterval(() => {
-      spriteFrame = (spriteFrame + 1) % 2;
-      renderSprites();
-    }, 850);
+  function writeSessionCache(key, val, ttlMs) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ val, exp: Date.now() + ttlMs }));
+    } catch (_) {}
+  }
+
+  function normalizePinnedRepos(raw) {
+    if (!raw) return [];
+    const list = Array.isArray(raw)
+      ? raw
+      : Array.isArray(raw.data)
+      ? raw.data
+      : Array.isArray(raw.pins)
+      ? raw.pins
+      : [];
+    return list
+      .map((item) => ({
+        id: item.id || item.repo || item.name,
+        name: item.repo || item.name,
+        description: item.description || item.desc || "",
+        language: item.language || item.primaryLanguage || item.primary_language || "",
+        languages: Array.isArray(item.languages) ? item.languages : [],
+        topics: Array.isArray(item.topics) ? item.topics : Array.isArray(item.tags) ? item.tags : [],
+        link: item.link || item.url || item.html_url,
+        homepage: (item.homepage || item.home || "").trim() || null,
+      }))
+      .filter((r) => r.name && r.link);
+  }
+
+  function parseOwnerRepo(urlStr) {
+    try {
+      const parts = new URL(urlStr).pathname.split("/").filter(Boolean);
+      return parts.length < 2 ? null : parts.slice(0, 2).join("/");
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchWithTimeout(url, timeoutMs, signal) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const onAbort = () => ctrl.abort();
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      return await fetch(url, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", onAbort);
+    }
+  }
+
+  async function enrichReposWithGitHub(repos, signal) {
+    const rlUntil = readSessionCache(RATE_LIMIT_KEY);
+    let rateLimited = Boolean(rlUntil && rlUntil > Date.now());
+
+    const results = [];
+    for (const repo of repos) {
+      const ownerRepo = parseOwnerRepo(repo.link);
+      if (!ownerRepo) {
+        results.push(repo);
+        continue;
+      }
+
+      const cached = readSessionCache(CACHE_PREFIX + ownerRepo);
+      if (cached) {
+        results.push({
+          ...repo,
+          homepage: cached.homepage || repo.homepage || null,
+          primaryLanguage: cached.primaryLanguage || repo.language || (repo.languages[0] || ""),
+          topics: cached.topics && cached.topics.length ? cached.topics : repo.topics,
+          languageBytes: cached.languageBytes || null,
+        });
+        continue;
+      }
+
+      if (rateLimited) {
+        results.push({
+          ...repo,
+          primaryLanguage: repo.language || (repo.languages[0] || ""),
+          languageBytes: null,
+        });
+        continue;
+      }
+
+      try {
+        const metaRes = await fetchWithTimeout(
+          "https://api.github.com/repos/" + ownerRepo,
+          5000,
+          signal
+        );
+        if (metaRes.status === 403 || metaRes.status === 429) {
+          rateLimited = true;
+          writeSessionCache(RATE_LIMIT_KEY, Date.now() + 10 * 60 * 1000, 10 * 60 * 1000);
+          results.push({
+            ...repo,
+            primaryLanguage: repo.language || (repo.languages[0] || ""),
+            languageBytes: null,
+          });
+          continue;
+        }
+
+        let homepage = repo.homepage;
+        let primaryLanguage = repo.language || (repo.languages[0] || "");
+        let topics = repo.topics;
+        let languageBytes = null;
+
+        if (metaRes.ok) {
+          const meta = await metaRes.json();
+          homepage = (meta.homepage || "").trim() || homepage || null;
+          if (meta.language) primaryLanguage = meta.language;
+          if (Array.isArray(meta.topics) && meta.topics.length) topics = meta.topics;
+
+          const langRes = await fetchWithTimeout(
+            "https://api.github.com/repos/" + ownerRepo + "/languages",
+            5000,
+            signal
+          );
+          if (langRes.status === 403 || langRes.status === 429) {
+            rateLimited = true;
+            writeSessionCache(RATE_LIMIT_KEY, Date.now() + 10 * 60 * 1000, 10 * 60 * 1000);
+          } else if (langRes.ok) {
+            languageBytes = await langRes.json();
+          }
+        }
+
+        writeSessionCache(
+          CACHE_PREFIX + ownerRepo,
+          { homepage, primaryLanguage, topics, languageBytes },
+          CACHE_TTL_MS
+        );
+
+        results.push({
+          ...repo,
+          homepage,
+          primaryLanguage,
+          topics,
+          languageBytes,
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError" && signal && signal.aborted) throw err;
+        results.push({
+          ...repo,
+          primaryLanguage: repo.language || (repo.languages[0] || ""),
+          languageBytes: null,
+        });
+      }
+    }
+    return results;
+  }
+
+  function renderProjectCards(repos) {
+    const grid = document.getElementById("projects-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    repos.forEach((repo, idx) => {
+      const isFeatured = idx === 0;
+      const article = document.createElement("article");
+      article.className = isFeatured
+        ? "project-card project-featured reveal is-visible"
+        : "project-card reveal is-visible";
+
+      if (isFeatured) {
+        article.setAttribute("data-rail-sub", "U1 " + repo.name.toLowerCase().slice(0, 12));
+      } else if (idx === 1 && repos.length > 1) {
+        article.setAttribute(
+          "data-rail-sub",
+          repos.length > 2 ? "U2..U" + repos.length : "U2"
+        );
+      }
+
+      const visual = document.createElement("div");
+      visual.className = isFeatured ? "project-visual" : "project-visual project-visual-sm";
+      const canvas = document.createElement("canvas");
+      canvas.className = "project-canvas";
+      canvas.setAttribute("data-project", repo.name.toLowerCase());
+      canvas.setAttribute("aria-hidden", "true");
+      visual.appendChild(canvas);
+
+      const content = document.createElement("div");
+      content.className = "project-content";
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "project-title-row";
+      const h3 = document.createElement("h3");
+      h3.className = "project-title";
+      h3.textContent = repo.name;
+      titleRow.appendChild(h3);
+
+      if (repo.language) {
+        const langBadge = document.createElement("span");
+        langBadge.className = "project-language";
+        langBadge.textContent = repo.language;
+        titleRow.appendChild(langBadge);
+      }
+      content.appendChild(titleRow);
+
+      const desc = document.createElement("p");
+      desc.className = "body-copy";
+      desc.textContent = repo.description || "Project details coming soon.";
+      content.appendChild(desc);
+
+      const links = document.createElement("div");
+      links.className = "project-links";
+
+      const repoLink = document.createElement("a");
+      repoLink.href = repo.link;
+      repoLink.target = "_blank";
+      repoLink.rel = "noreferrer";
+      repoLink.className = "pill-link";
+      repoLink.appendChild(document.createTextNode("REPOSITORY "));
+      const arrow = document.createElement("span");
+      arrow.className = "arrow-right";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      repoLink.appendChild(arrow);
+      links.appendChild(repoLink);
+
+      if (repo.homepage) {
+        const liveLink = document.createElement("a");
+        liveLink.href = repo.homepage;
+        liveLink.target = "_blank";
+        liveLink.rel = "noreferrer";
+        liveLink.className = "live-link";
+        const dot = document.createElement("span");
+        dot.className = "live-dot";
+        dot.setAttribute("aria-hidden", "true");
+        liveLink.appendChild(dot);
+        liveLink.appendChild(document.createTextNode("LIVE SITE"));
+        links.appendChild(liveLink);
+      }
+
+      content.appendChild(links);
+      article.appendChild(visual);
+      article.appendChild(content);
+      grid.appendChild(article);
+    });
+
+    initProjectCanvases(repos);
+    redrawRail();
+  }
+
+  async function loadLiveProjects() {
+    const statusEl = document.getElementById("projects-status");
+    const endpoints = [
+      "https://api.kremilly.com/github?user=" + GITHUB_USER,
+      "https://gh-pinned-repos.egoist.dev/?username=" + GITHUB_USER,
+    ];
+
+    if (statusEl) {
+      statusEl.textContent = "Loading pinned repositories...";
+      statusEl.hidden = false;
+    }
+
+    const ctrl = new AbortController();
+    let pinned = null;
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetchWithTimeout(url, 6000, ctrl.signal);
+        if (!res.ok) continue;
+        const normalized = normalizePinnedRepos(await res.json());
+        if (normalized.length > 0) {
+          pinned = normalized;
+          break;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError" && ctrl.signal.aborted) return;
+      }
+    }
+
+    if (!pinned) {
+      if (statusEl) {
+        statusEl.textContent =
+          "I couldn't load the pinned repositories right now. Please check that your GitHub pins are public and try again.";
+        statusEl.hidden = false;
+      }
+      return;
+    }
+
+    const enriched = await enrichReposWithGitHub(pinned, ctrl.signal);
+    if (statusEl) {
+      statusEl.hidden = true;
+      statusEl.textContent = "";
+    }
+    renderProjectCards(enriched);
+  }
+
+  loadLiveProjects();
+
+  // 7. Original Compiler & JVM Telemetry Glyphs (replaces pixel-art robots)
+  const glyphEls = Array.from(document.querySelectorAll(".compiler-glyph"));
+  const glyphItems = glyphEls.map((canvas) => ({
+    canvas,
+    ctx: canvas.getContext("2d"),
+    type: canvas.getAttribute("data-glyph"),
+    w: Number(canvas.getAttribute("width")) || 64,
+    h: Number(canvas.getAttribute("height")) || 24,
+  }));
+
+  function setupGlyphCanvas(item) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (item.canvas.width !== item.w * dpr || item.canvas.height !== item.h * dpr) {
+      item.canvas.width = item.w * dpr;
+      item.canvas.height = item.h * dpr;
+    }
+    item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    item.ctx.clearRect(0, 0, item.w, item.h);
+  }
+
+  function drawGlyph(item, t) {
+    const { ctx, type, w, h } = item;
+    if (!ctx) return;
+    setupGlyphCanvas(item);
+
+    if (type === "bytecode") {
+      // 4-cell JVM bytecode shift-register strip (0xCA FE BA BE)
+      const bytes = ["CA", "FE", "BA", "BE"];
+      const active = Math.floor(t * 1.4) % bytes.length;
+      const cellW = 14;
+      const gap = 3;
+      const startX = 2;
+      for (let i = 0; i < bytes.length; i++) {
+        const x = startX + i * (cellW + gap);
+        const isOn = i === active;
+        ctx.fillStyle = isOn ? "rgba(224, 122, 95, 0.16)" : "#0b0f15";
+        ctx.strokeStyle = isOn ? "#e07a5f" : "rgba(56, 68, 88, 0.85)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x, 3, cellW, h - 6, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '500 7.5px "IBM Plex Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = isOn ? "#f4f6f9" : "#768296";
+        ctx.fillText(bytes[i], x + cellW / 2, h / 2 + 0.5);
+      }
+      return;
+    }
+
+    if (type === "tokens") {
+      // Lexer token stream sliding gently along a PCB trace
+      const tokens = ["{ }", "=>", "<T>", ";"];
+      const cy = h / 2;
+      ctx.beginPath();
+      ctx.moveTo(4, cy);
+      ctx.lineTo(w - 4, cy);
+      ctx.strokeStyle = "rgba(138, 148, 166, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const activeIdx = Math.floor(t * 1.2) % tokens.length;
+      const step = (w - 16) / tokens.length;
+      tokens.forEach((tok, i) => {
+        const cx = 8 + step * i + step / 2;
+        const isLit = i === activeIdx;
+        const bw = 24;
+        const bh = 15;
+        ctx.fillStyle = isLit ? "rgba(92, 214, 160, 0.15)" : "#0b0f15";
+        ctx.strokeStyle = isLit ? "#5cd6a0" : "rgba(56, 68, 88, 0.85)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '500 8px "IBM Plex Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = isLit ? "#5cd6a0" : "#8a94a6";
+        ctx.fillText(tok, cx, cy + 0.5);
+      });
+      return;
+    }
+
+    if (type === "ast") {
+      // Minimal AST tree with animated traversal pulse
+      const root = { x: w / 2, y: 6 };
+      const leaves = [
+        { x: 14, y: h - 6 },
+        { x: w / 2, y: h - 6 },
+        { x: w - 14, y: h - 6 },
+      ];
+      const activeLeaf = Math.floor(t * 1.3) % leaves.length;
+      const phase = (t * 1.3) % 1;
+
+      leaves.forEach((lf, i) => {
+        ctx.beginPath();
+        ctx.moveTo(root.x, root.y);
+        ctx.lineTo(lf.x, lf.y);
+        ctx.strokeStyle = i === activeLeaf ? "rgba(224, 122, 95, 0.65)" : "rgba(138, 148, 166, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      const target = leaves[activeLeaf];
+      const px = root.x + (target.x - root.x) * phase;
+      const py = root.y + (target.y - root.y) * phase;
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#e07a5f";
+      ctx.fill();
+
+      [root, ...leaves].forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, idx === 0 ? 3.2 : 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#0b0f15";
+        ctx.fill();
+        ctx.strokeStyle = idx === 0 ? "#5cd6a0" : idx - 1 === activeLeaf ? "#e07a5f" : "#626c7d";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+      return;
+    }
+
+    if (type === "stack") {
+      // JVM call-stack / heap frame monitor bars
+      const frames = [
+        { w: 0.86, color: "#5cd6a0" },
+        { w: 0.64, color: "#7aa8e8" },
+        { w: 0.48, color: "#e07a5f" },
+        { w: 0.34, color: "#8a94a6" },
+      ];
+      const activeCount = 2 + (Math.floor(t * 1.1) % 3);
+      const barH = 3.5;
+      const gap = 2.5;
+      frames.forEach((f, i) => {
+        const y = h - 4 - (i + 1) * (barH + gap) + gap;
+        const visible = i < activeCount;
+        ctx.fillStyle = visible ? f.color : "rgba(56, 68, 88, 0.35)";
+        ctx.globalAlpha = visible ? 0.88 : 0.4;
+        ctx.beginPath();
+        ctx.roundRect(4, y, (w - 8) * f.w, barH, 1.5);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    if (type === "steam") {
+      // Minimalist geometric Java coffee cup with gentle rising steam wisps (no mascot/robot)
+      const cx = w / 2 - 2;
+      const cupTop = h - 14;
+      const cupH = 12;
+      const cupW = 16;
+
+      // Saucer
+      ctx.beginPath();
+      ctx.moveTo(cx - cupW / 2 - 3, h - 1.5);
+      ctx.lineTo(cx + cupW / 2 + 3, h - 1.5);
+      ctx.strokeStyle = "rgba(138, 148, 166, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Cup body
+      ctx.fillStyle = "#0b0f15";
+      ctx.strokeStyle = "rgba(138, 148, 166, 0.7)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - cupW / 2, cupTop, cupW, cupH, [1, 1, 5, 5]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Handle
+      ctx.beginPath();
+      ctx.arc(cx + cupW / 2 + 1, cupTop + cupH / 2 - 0.5, 3.5, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+
+      // 3 subtle steam wisps
+      for (let i = 0; i < 3; i++) {
+        const sx = cx - 4 + i * 4;
+        const drift = Math.sin(t * 2.2 + i * 1.6) * 1.6;
+        const rise = ((t * 0.55 + i * 0.33) % 1);
+        const alpha = Math.sin(rise * Math.PI) * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(sx, cupTop - 2);
+        ctx.quadraticCurveTo(sx + drift, cupTop - 7, sx - drift * 0.6, cupTop - 13);
+        ctx.strokeStyle = i === 1 ? "rgba(224, 122, 95, " + alpha.toFixed(2) + ")" : "rgba(138, 148, 166, " + alpha.toFixed(2) + ")";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+  }
+
+  glyphItems.forEach((item) => drawGlyph(item, 0.4));
+  if (!prefersReduced && glyphItems.length > 0) {
+    function loopGlyphs(now) {
+      const t = now / 1000;
+      glyphItems.forEach((item) => drawGlyph(item, t));
+      requestAnimationFrame(loopGlyphs);
+    }
+    requestAnimationFrame(loopGlyphs);
   }
 })();
