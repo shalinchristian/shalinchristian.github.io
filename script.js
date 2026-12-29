@@ -67,6 +67,9 @@
   });
 
   function getRailX() {
+    const vw = window.innerWidth;
+    if (vw <= 640) return 11;
+    if (vw < 960) return 18;
     const wrapEl = document.querySelector(".wrap");
     const wrapLeft = wrapEl ? wrapEl.getBoundingClientRect().left : 120;
     return Math.max(26, Math.min(54, wrapLeft * 0.35));
@@ -88,13 +91,13 @@
     const sctx = staticCanvas.getContext("2d");
 
     const PALETTE = {
-      bg: "#0b0d0c",
-      surf: "#121615",
-      surfHi: "#181c1a",
+      bg: "#050606",
+      surf: "#0a0c0c",
+      surfHi: "#111414",
       ink: "#f0efeb",
       muted: "#a6ada9",
-      accent: "#8fafcb",
-      reply: "#dce8f2",
+      accent: "#34d399",
+      reply: "#a7f3d0",
     };
 
     let W = 0;
@@ -248,11 +251,13 @@
     }
 
     function buildCircuitLayout() {
-      isMobile = W < 960;
-      const ox = isMobile ? 0.035 : 0.495;
-      const spanX = isMobile ? 0.93 : 0.475;
-      const oy = isMobile ? 0.09 : 0.11;
-      const spanY = isMobile ? 0.82 : 0.78;
+      isMobile = W <= 640;
+      const isTablet = W > 640 && W < 960;
+
+      const ox = isMobile ? 0.055 : isTablet ? 0.485 : 0.495;
+      const spanX = isMobile ? 0.905 : isTablet ? 0.485 : 0.475;
+      const oy = isMobile ? 0.47 : isTablet ? 0.12 : 0.11;
+      const spanY = isMobile ? 0.465 : isTablet ? 0.76 : 0.78;
 
       const pt = (u, v) => ({
         x: Math.round((ox + u * spanX) * W),
@@ -260,24 +265,26 @@
       });
 
       const defs = [
-        { id: "source", ref: "U1", label: "Main.java", sub: "source", desc: "Entry-point Java source file.", u: isMobile ? 0.09 : 0.06, v: 0.23, w: isMobile ? 68 : 92, h: isMobile ? 34 : 42 },
-        { id: "lexer", ref: "U2", label: "lexer", sub: "tokens", desc: "Splits source code into tokens.", u: isMobile ? 0.33 : 0.28, v: 0.16, w: isMobile ? 58 : 84, h: isMobile ? 34 : 42 },
-        { id: "parser", ref: "U3", label: "parser", sub: "AST", desc: "Builds a syntax tree from tokens.", u: isMobile ? 0.31 : 0.28, v: 0.60, w: isMobile ? 60 : 84, h: isMobile ? 34 : 42 },
-        { id: "javac", ref: "U4", label: "javac", sub: "compile", desc: "Compiles Java source into bytecode.", u: isMobile ? 0.54 : 0.51, v: 0.39, w: isMobile ? 66 : 96, h: isMobile ? 38 : 48, big: true },
-        { id: "bytecode", ref: "U5", label: "bytecode", sub: ".class", desc: "Platform-neutral .class instructions.", u: isMobile ? 0.75 : 0.72, v: 0.15, w: isMobile ? 66 : 90, h: isMobile ? 34 : 42 },
-        { id: "jvm", ref: "U6", label: "JVM", sub: "runtime", desc: "Loads, verifies, and runs bytecode.", u: isMobile ? 0.74 : 0.73, v: 0.51, w: isMobile ? 62 : 94, h: isMobile ? 38 : 48, big: true },
-        { id: "interp", ref: "U7", label: "interpreter", sub: "exec", desc: "Executes bytecode step by step.", u: isMobile ? 0.49 : 0.51, v: 0.85, w: isMobile ? 76 : 98, h: isMobile ? 34 : 42 },
-        { id: "jit", ref: "U8", label: "JIT", sub: "hotspot", desc: "Compiles hot code paths to native code at runtime.", u: isMobile ? 0.93 : 0.94, v: 0.31, w: isMobile ? 48 : 78, h: isMobile ? 34 : 42 },
-        { id: "output", ref: "U9", label: "output", sub: "stdout", desc: "Final program output on stdout.", u: isMobile ? 0.90 : 0.92, v: 0.83, w: isMobile ? 62 : 86, h: isMobile ? 34 : 42 },
+        { id: "source", ref: "U1", label: "Main.java", sub: "source", desc: "Entry-point Java source file.", u: isMobile ? 0.09 : 0.06, v: 0.23, w: isMobile ? 62 : isTablet ? 74 : 92, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "lexer", ref: "U2", label: "lexer", sub: "tokens", desc: "Splits source code into tokens.", u: isMobile ? 0.34 : 0.28, v: 0.15, w: isMobile ? 50 : isTablet ? 66 : 84, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "parser", ref: "U3", label: "parser", sub: "AST", desc: "Builds a syntax tree from tokens.", u: isMobile ? 0.31 : 0.28, v: 0.60, w: isMobile ? 52 : isTablet ? 66 : 84, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "javac", ref: "U4", label: "javac", sub: "compile", desc: "Compiles Java source into bytecode.", u: isMobile ? 0.54 : 0.51, v: 0.39, w: isMobile ? 58 : isTablet ? 76 : 96, h: isMobile ? 34 : isTablet ? 40 : 48, big: true },
+        { id: "bytecode", ref: "U5", label: "bytecode", sub: ".class", desc: "Platform-neutral .class instructions.", u: isMobile ? 0.76 : 0.72, v: 0.15, w: isMobile ? 58 : isTablet ? 72 : 90, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "jvm", ref: "U6", label: "JVM", sub: "runtime", desc: "Loads, verifies, and runs bytecode.", u: isMobile ? 0.75 : 0.73, v: 0.51, w: isMobile ? 54 : isTablet ? 74 : 94, h: isMobile ? 34 : isTablet ? 40 : 48, big: true },
+        { id: "interp", ref: "U7", label: "interpreter", sub: "exec", desc: "Executes bytecode step by step.", u: isMobile ? 0.48 : 0.51, v: 0.85, w: isMobile ? 68 : isTablet ? 78 : 98, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "jit", ref: "U8", label: "JIT", sub: "hotspot", desc: "Compiles hot code paths to native code at runtime.", u: isMobile ? 0.94 : 0.94, v: 0.31, w: isMobile ? 42 : isTablet ? 60 : 78, h: isMobile ? 30 : isTablet ? 36 : 42 },
+        { id: "output", ref: "U9", label: "output", sub: "stdout", desc: "Final program output on stdout.", u: isMobile ? 0.90 : 0.92, v: 0.83, w: isMobile ? 54 : isTablet ? 68 : 86, h: isMobile ? 30 : isTablet ? 36 : 42 },
       ];
 
       nodes = defs.map((d) => {
         const pos = pt(d.u, d.v);
-        const pad = isMobile ? 8 : 14;
+        const padLeft = isMobile ? 22 : isTablet ? 12 : 14;
+        const padRight = isMobile ? 8 : 14;
+        const padY = isMobile ? 8 : 14;
         return {
           ...d,
-          x: Math.max(d.w / 2 + pad, Math.min(W - d.w / 2 - pad, pos.x)),
-          y: Math.max(d.h / 2 + pad, Math.min(H - d.h / 2 - pad, pos.y)),
+          x: Math.max(d.w / 2 + padLeft, Math.min(W - d.w / 2 - padRight, pos.x)),
+          y: Math.max(d.h / 2 + padY, Math.min(H - d.h / 2 - padY, pos.y)),
           glow: 0,
           replyGlow: 0,
           processing: 0,
@@ -301,59 +308,56 @@
         routePCB("interp->output", "interp", "right", 4, "output", "left", 4, { split: 0.5 }),
         routePCB("jit->output", "jit", "bottom", 0, "output", "top", 4, { split: 0.5 }),
 
-        // Secondary back-layer copper traces (dimmer, ambient traffic)
+        // Secondary back-layer copper traces (dimmer, ambient hardware lines)
         routePCB("bg:source->parser", "source", "bottom", 6, "parser", "left", -4, { layer: "back", lead: 10 }),
         routePCB("bg:lexer->javac", "lexer", "right", 6, "javac", "top", -10, { layer: "back", lead: 10 }),
         routePCB("bg:bytecode->jit", "bytecode", "right", 0, "jit", "top", 0, { layer: "back", lead: 10 }),
         routePCB("bg:jvm->output", "jvm", "bottom", 14, "output", "left", -8, { layer: "back", lead: 10 }),
       ];
 
-      // Desktop exit bus traces down to the left vertical rail
-      exitPoint = null;
-      if (!isMobile) {
-        const railX = getRailX();
-        const busY = Math.round(H - 18);
-        const interp = nodeMap.interp;
-        const output = nodeMap.output;
-        exitPoint = { x: railX, y: busY };
+      // Exit bus traces down to the left vertical rail (all viewports)
+      const railX = getRailX();
+      const busY = Math.round(H - (isMobile ? 10 : 18));
+      const interp = nodeMap.interp;
+      const output = nodeMap.output;
+      exitPoint = { x: railX, y: busY };
 
-        const heroRect = heroCanvas.getBoundingClientRect();
-        railBridge.exitDocY = heroRect.top + window.scrollY + busY;
+      const heroRect = heroCanvas.getBoundingClientRect();
+      railBridge.exitDocY = heroRect.top + window.scrollY + busY;
 
-        const interpBottom = interp.y + interp.h / 2;
-        const turnA = Math.min(16, Math.max(8, busY - interpBottom - 6));
-        traces.push(
-          buildTrace(
-            "exit:interp",
-            [
-              { x: interp.x - 8, y: interpBottom },
-              { x: interp.x - 8, y: busY - turnA },
-              { x: interp.x - 8 - turnA, y: busY },
-              { x: railX, y: busY },
-            ],
-            { from: "interp", to: null, layer: "front", exit: true }
-          )
-        );
+      const interpBottom = interp.y + interp.h / 2;
+      const turnA = Math.min(isMobile ? 8 : 16, Math.max(4, busY - interpBottom - 4));
+      traces.push(
+        buildTrace(
+          "exit:interp",
+          [
+            { x: interp.x - 6, y: interpBottom },
+            { x: interp.x - 6, y: busY - turnA },
+            { x: interp.x - 6 - turnA, y: busY },
+            { x: railX, y: busY },
+          ],
+          { from: "interp", to: null, layer: "front", exit: true }
+        )
+      );
 
-        const outBottom = output.y + output.h / 2;
-        const busY2 = Math.round(H - 30);
-        const turnB = Math.min(16, Math.max(8, busY2 - outBottom - 6));
-        const joinX = Math.max(railX + 42, interp.x + 30);
-        traces.push(
-          buildTrace(
-            "exit:output",
-            [
-              { x: output.x, y: outBottom },
-              { x: output.x, y: busY2 - turnB },
-              { x: output.x - turnB, y: busY2 },
-              { x: joinX, y: busY2 },
-              { x: joinX - 12, y: busY },
-              { x: railX, y: busY },
-            ],
-            { from: "output", to: null, layer: "front", exit: true }
-          )
-        );
-      }
+      const outBottom = output.y + output.h / 2;
+      const busY2 = Math.round(H - (isMobile ? 16 : 30));
+      const turnB = Math.min(isMobile ? 8 : 16, Math.max(4, busY2 - outBottom - 4));
+      const joinX = Math.max(railX + 28, interp.x + (isMobile ? 16 : 30));
+      traces.push(
+        buildTrace(
+          "exit:output",
+          [
+            { x: output.x, y: outBottom },
+            { x: output.x, y: busY2 - turnB },
+            { x: output.x - turnB, y: busY2 },
+            { x: joinX, y: busY2 },
+            { x: joinX - (isMobile ? 6 : 12), y: busY },
+            { x: railX, y: busY },
+          ],
+          { from: "output", to: null, layer: "front", exit: true }
+        )
+      );
 
       traceMap = Object.fromEntries(traces.map((t) => [t.id, t]));
 
@@ -372,7 +376,7 @@
         { id: "interp", side: "left", off: 6, dx: -16, dy: 0, diagX: -8, diagY: 8 },
         { id: "output", side: "right", off: 6, dx: 10, dy: 0, diagX: 6, diagY: 6 },
       ];
-      const stubScale = isMobile ? 0.65 : 1;
+      const stubScale = isMobile ? 0.58 : isTablet ? 0.8 : 1;
       for (const s of stubSpecs) {
         const n = nodeMap[s.id];
         if (!n) continue;
@@ -384,15 +388,15 @@
         }
       }
 
-      // Open edge-bleed traces off top/right/bottom edges on desktop
-      if (!isMobile) {
-        const lexTop = pinPoint(nodeMap.lexer, "top", -10);
-        const bcTop = pinPoint(nodeMap.bytecode, "top", 8);
-        const bcRight = pinPoint(nodeMap.bytecode, "right", -4);
-        const jitRight = pinPoint(nodeMap.jit, "right", 4);
-        const outRight = pinPoint(nodeMap.output, "right", -4);
-        const outBot = pinPoint(nodeMap.output, "bottom", 12);
+      // Open edge-bleed traces off top/right/bottom edges
+      const lexTop = pinPoint(nodeMap.lexer, "top", -10);
+      const bcTop = pinPoint(nodeMap.bytecode, "top", 8);
+      const bcRight = pinPoint(nodeMap.bytecode, "right", -4);
+      const jitRight = pinPoint(nodeMap.jit, "right", 4);
+      const outRight = pinPoint(nodeMap.output, "right", -4);
+      const outBot = pinPoint(nodeMap.output, "bottom", 12);
 
+      if (!isMobile) {
         traces.push(
           buildTrace("bleed:lexer-top", [lexTop, { x: lexTop.x, y: lexTop.y - 36 }, { x: lexTop.x - 24, y: lexTop.y - 60 }, { x: lexTop.x - 24, y: -6 }], { from: "lexer", to: "edge", layer: "back" }),
           buildTrace("bleed:bc-top", [bcTop, { x: bcTop.x, y: -6 }], { from: "bytecode", to: "edge", layer: "back" }),
@@ -400,6 +404,13 @@
           buildTrace("bleed:jit-right", [jitRight, { x: W + 8, y: jitRight.y }], { from: "jit", to: "edge", layer: "back" }),
           buildTrace("bleed:out-right", [outRight, { x: W + 8, y: outRight.y }], { from: "output", to: "edge", layer: "back" }),
           buildTrace("bleed:out-bot", [outBot, { x: outBot.x, y: H + 8 }], { from: "output", to: "edge", layer: "back" })
+        );
+      } else {
+        // Subtle right-edge & upper-right bleed traces tying the board into the hero copy area
+        traces.push(
+          buildTrace("bleed:bc-top-m", [bcTop, { x: bcTop.x, y: Math.round(H * 0.28) }, { x: Math.min(W - 18, bcTop.x + 36), y: Math.round(H * 0.22) }, { x: Math.min(W - 18, bcTop.x + 36), y: -6 }], { from: "bytecode", to: "edge", layer: "back" }),
+          buildTrace("bleed:jit-right-m", [jitRight, { x: W + 8, y: jitRight.y }], { from: "jit", to: "edge", layer: "back" }),
+          buildTrace("bleed:out-right-m", [outRight, { x: W + 8, y: outRight.y }], { from: "output", to: "edge", layer: "back" })
         );
       }
 
@@ -414,14 +425,14 @@
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sctx.clearRect(0, 0, W, H);
 
-      // 1. Back copper layer traces (very dim, thin)
+      // 1. Back copper layer traces (very dim, thin neutral)
       for (const t of traces) {
         if (t.layer !== "back") continue;
         sctx.beginPath();
         sctx.moveTo(t.pts[0].x, t.pts[0].y);
         for (let i = 1; i < t.pts.length; i++) sctx.lineTo(t.pts[i].x, t.pts[i].y);
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.065)";
-        sctx.lineWidth = 0.9;
+        sctx.strokeStyle = "rgba(166, 173, 169, 0.065)";
+        sctx.lineWidth = 0.85;
         sctx.lineJoin = "round";
         sctx.stroke();
       }
@@ -431,27 +442,27 @@
         sctx.beginPath();
         sctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < pts.length; i++) sctx.lineTo(pts[i].x, pts[i].y);
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.075)";
+        sctx.strokeStyle = "rgba(166, 173, 169, 0.08)";
         sctx.lineWidth = 0.85;
         sctx.stroke();
 
         const tip = pts[pts.length - 1];
         sctx.beginPath();
-        sctx.arc(tip.x, tip.y, 1.7, 0, Math.PI * 2);
+        sctx.arc(tip.x, tip.y, 1.6, 0, Math.PI * 2);
         sctx.fillStyle = PALETTE.bg;
         sctx.fill();
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.14)";
+        sctx.strokeStyle = "rgba(166, 173, 169, 0.16)";
         sctx.lineWidth = 0.8;
         sctx.stroke();
       }
 
-      // 3. Front copper layer traces (low-contrast steel)
+      // 3. Front copper layer traces (low-contrast dark hardware)
       for (const t of traces) {
         if (t.layer !== "front") continue;
         sctx.beginPath();
         sctx.moveTo(t.pts[0].x, t.pts[0].y);
         for (let i = 1; i < t.pts.length; i++) sctx.lineTo(t.pts[i].x, t.pts[i].y);
-        sctx.strokeStyle = t.exit ? "rgba(143, 175, 203, 0.11)" : "rgba(143, 175, 203, 0.13)";
+        sctx.strokeStyle = t.exit ? "rgba(166, 173, 169, 0.11)" : "rgba(166, 173, 169, 0.135)";
         sctx.lineWidth = 1;
         sctx.lineJoin = "round";
         sctx.stroke();
@@ -465,10 +476,10 @@
           if (dPrev < 22 || dEnd < 18) continue;
           lastVia = p;
           sctx.beginPath();
-          sctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+          sctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
           sctx.fillStyle = PALETTE.bg;
           sctx.fill();
-          sctx.strokeStyle = "rgba(143, 175, 203, 0.18)";
+          sctx.strokeStyle = "rgba(166, 173, 169, 0.18)";
           sctx.lineWidth = 0.8;
           sctx.stroke();
         }
@@ -477,8 +488,8 @@
         const padPts = t.exit ? [t.pts[0]] : [t.pts[0], t.pts[t.pts.length - 1]];
         for (const p of padPts) {
           sctx.beginPath();
-          sctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
-          sctx.fillStyle = "rgba(143, 175, 203, 0.22)";
+          sctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+          sctx.fillStyle = "rgba(166, 173, 169, 0.22)";
           sctx.fill();
         }
       }
@@ -486,10 +497,10 @@
       // Rail exit handoff via
       if (exitPoint) {
         sctx.beginPath();
-        sctx.arc(exitPoint.x, exitPoint.y, 2.8, 0, Math.PI * 2);
+        sctx.arc(exitPoint.x, exitPoint.y, isMobile ? 2.2 : 2.8, 0, Math.PI * 2);
         sctx.fillStyle = PALETTE.bg;
         sctx.fill();
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.28)";
+        sctx.strokeStyle = "rgba(52, 211, 153, 0.36)";
         sctx.lineWidth = 1;
         sctx.stroke();
       }
@@ -500,25 +511,25 @@
         const y = n.y - n.h / 2;
 
         sctx.strokeStyle = "rgba(166, 173, 169, 0.13)";
-        sctx.lineWidth = 0.9;
+        sctx.lineWidth = 0.85;
         const topPins = n.big ? 6 : 4;
         for (let i = 0; i < topPins; i++) {
           const px = x + ((i + 1) * n.w) / (topPins + 1);
           sctx.beginPath();
-          sctx.moveTo(px, y - 3.5);
+          sctx.moveTo(px, y - 3.2);
           sctx.lineTo(px, y);
           sctx.moveTo(px, y + n.h);
-          sctx.lineTo(px, y + n.h + 3.5);
+          sctx.lineTo(px, y + n.h + 3.2);
           sctx.stroke();
         }
         const sidePins = n.big ? 3 : 2;
         for (let i = 0; i < sidePins; i++) {
           const py = y + ((i + 1) * n.h) / (sidePins + 1);
           sctx.beginPath();
-          sctx.moveTo(x - 3.5, py);
+          sctx.moveTo(x - 3.2, py);
           sctx.lineTo(x, py);
           sctx.moveTo(x + n.w, py);
-          sctx.lineTo(x + n.w + 3.5, py);
+          sctx.lineTo(x + n.w + 3.2, py);
           sctx.stroke();
         }
       }
@@ -633,7 +644,7 @@
                                             emitPulse("interp->output", {
                                               onArrive: () => {
                                                 triggerChip("output", 0.36, () => {
-                                                  if (!isMobile && traceMap["exit:output"]) {
+                                                  if (traceMap["exit:output"]) {
                                                     emitPulse("exit:output", {
                                                       pxSpeed: 105,
                                                       tailLen: 0.12,
@@ -704,43 +715,59 @@
       const subPts = sliceTrace(trace, uStart, uEnd);
       if (subPts.length < 2) return;
 
-      const rgb = color === PALETTE.reply ? "220, 232, 242" : "143, 175, 203";
+      const isReply = color === PALETTE.reply;
+      const glowRgb = isReply ? "110, 231, 183" : "52, 211, 153";
+      const coreRgb = isReply ? "236, 253, 245" : "209, 250, 229";
       const head = subPts[subPts.length - 1];
 
-      // Short faint tail along the 45-deg bends
-      const steps = Math.max(3, Math.min(8, Math.round(tailLen * 32)));
+      // Luminous electric current trail along the 45-deg bends
+      const steps = Math.max(4, Math.min(10, Math.round(tailLen * 40)));
       for (let i = 0; i < steps; i++) {
         const f0 = i / steps;
         const f1 = (i + 1) / steps;
         const segPts = sliceTrace(trace, uStart + (uEnd - uStart) * f0, uStart + (uEnd - uStart) * f1);
         if (segPts.length < 2) continue;
 
-        const alpha = Math.pow(f1, 2) * (isAmbient ? 0.14 : 0.36 * Math.min(1, intensity));
+        const pow = Math.pow(f1, 1.85);
+        const alpha = pow * (isAmbient ? 0.22 : 0.88 * Math.min(1, intensity));
+
+        // Soft outer bloom along the energized trace segment
         ctx.beginPath();
         ctx.moveTo(segPts[0].x, segPts[0].y);
         for (let k = 1; k < segPts.length; k++) ctx.lineTo(segPts[k].x, segPts[k].y);
-        ctx.strokeStyle = "rgba(" + rgb + ", " + alpha.toFixed(3) + ")";
-        ctx.lineWidth = isAmbient ? 1 : 0.95 + f1 * 0.55;
+        ctx.strokeStyle = "rgba(" + glowRgb + ", " + (alpha * 0.28).toFixed(3) + ")";
+        ctx.lineWidth = isMobile ? 3.8 : 5.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Crisp electric core trace
+        ctx.beginPath();
+        ctx.moveTo(segPts[0].x, segPts[0].y);
+        for (let k = 1; k < segPts.length; k++) ctx.lineTo(segPts[k].x, segPts[k].y);
+        ctx.strokeStyle = "rgba(" + coreRgb + ", " + Math.min(0.95, alpha).toFixed(3) + ")";
+        ctx.lineWidth = isMobile ? 1.1 + f1 * 0.7 : 1.3 + f1 * 0.95;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.stroke();
       }
 
-      // Small soft halo at head
-      const haloR = isAmbient ? 4.5 : 8.5;
+      // Soft electric bloom halo at head
+      const haloR = isAmbient ? 7 : isMobile ? 14 : 19;
       const halo = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, haloR);
-      halo.addColorStop(0, "rgba(" + rgb + ", " + (isAmbient ? "0.18" : "0.32") + ")");
-      halo.addColorStop(0.5, "rgba(" + rgb + ", " + (isAmbient ? "0.05" : "0.09") + ")");
-      halo.addColorStop(1, "rgba(" + rgb + ", 0)");
+      halo.addColorStop(0, "rgba(236, 253, 245, " + (isAmbient ? "0.35" : "0.85") + ")");
+      halo.addColorStop(0.28, "rgba(" + glowRgb + ", " + (isAmbient ? "0.18" : "0.48") + ")");
+      halo.addColorStop(0.65, "rgba(16, 185, 129, " + (isAmbient ? "0.05" : "0.13") + ")");
+      halo.addColorStop(1, "rgba(16, 185, 129, 0)");
       ctx.beginPath();
       ctx.arc(head.x, head.y, haloR, 0, Math.PI * 2);
       ctx.fillStyle = halo;
       ctx.fill();
 
-      // Soft dot core
+      // White-hot energy core
       ctx.beginPath();
-      ctx.arc(head.x, head.y, isAmbient ? 1.1 : 1.65, 0, Math.PI * 2);
-      ctx.fillStyle = isAmbient ? "rgba(" + rgb + ", 0.45)" : "rgba(220, 232, 242, 0.88)";
+      ctx.arc(head.x, head.y, isAmbient ? 1.3 : isMobile ? 1.85 : 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = isAmbient ? "rgba(" + coreRgb + ", 0.7)" : "rgba(245, 255, 250, 0.98)";
       ctx.fill();
     }
 
@@ -909,17 +936,25 @@
         n.replyGlow *= Math.pow(0.22, dt);
       }
 
-      // Subtle trace highlight for hovered/pinned chip or active signal
+      // Energized trace highlight for hovered/pinned chip or active electric signal
       for (const t of traces) {
         const hoverBoost =
-          activeChip && (t.from === activeChip.id || t.to === activeChip.id) ? 0.35 : 0;
+          activeChip && (t.from === activeChip.id || t.to === activeChip.id) ? 0.45 : 0;
         const g = Math.max(t.glow, hoverBoost);
         if (g > 0.03) {
           ctx.beginPath();
           ctx.moveTo(t.pts[0].x, t.pts[0].y);
           for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
-          ctx.strokeStyle = "rgba(143, 175, 203, " + Math.min(0.32, g * 0.28).toFixed(3) + ")";
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = "rgba(52, 211, 153, " + Math.min(0.18, g * 0.16).toFixed(3) + ")";
+          ctx.lineWidth = isMobile ? 3 : 3.8;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(t.pts[0].x, t.pts[0].y);
+          for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
+          ctx.strokeStyle = "rgba(52, 211, 153, " + Math.min(0.48, g * 0.44).toFixed(3) + ")";
+          ctx.lineWidth = 1.2;
           ctx.lineJoin = "round";
           ctx.stroke();
         }
@@ -930,7 +965,7 @@
         for (let i = activePulses.length - 1; i >= 0; i--) {
           const p = activePulses[i];
           p.pos += p.speed * dt;
-          p.trace.glow = Math.max(p.trace.glow, 0.55 * p.intensity);
+          p.trace.glow = Math.max(p.trace.glow, 0.72 * p.intensity);
 
           if (p.pos >= 1) {
             const cb = p.onArrive;
@@ -944,11 +979,11 @@
       } else {
         // Static quiet board for prefers-reduced-motion
         if (traceMap["javac->bytecode"]) {
-          drawCurvedPulse(traceMap["javac->bytecode"], 0.62, 0.14, PALETTE.reply, 0.7, false);
+          drawCurvedPulse(traceMap["javac->bytecode"], 0.62, 0.16, PALETTE.accent, 0.75, false);
         }
       }
 
-      // 5. Render chips (dark body, quiet border that brightens gently when signal passes)
+      // 5. Render chips (near-black body, quiet border that brightens in electric emerald when signal passes)
       const rect = heroCanvas.getBoundingClientRect();
       const mx = mouse.x - rect.left;
       const my = mouse.y - rect.top;
@@ -958,38 +993,51 @@
         const proximity = hoverDist < 85 ? (1 - hoverDist / 85) * 0.25 : 0;
         const isActive = activeChip && activeChip.id === n.id;
         const staticLit = prefersReduced && (n.id === "javac" || n.id === "jvm") ? 0.45 : 0;
-        const g = isActive ? 0.9 : Math.min(1, Math.max(n.glow, proximity, staticLit));
+        const g = isActive ? 0.92 : Math.min(1, Math.max(n.glow, proximity, staticLit));
 
         const x = n.x - n.w / 2;
         const y = n.y - n.h / 2;
 
         // Quiet dark chip body
+        ctx.save();
         ctx.beginPath();
         ctx.roundRect(x, y, n.w, n.h, 3.5);
         ctx.fillStyle = PALETTE.surf;
+        if (g > 0.12) {
+          ctx.shadowColor = "rgba(52, 211, 153, " + (g * 0.36).toFixed(3) + ")";
+          ctx.shadowBlur = 10 * g;
+        }
         ctx.fill();
 
-        // Subtle border that fades gently brighter when signal passes
+        // Border brightens softly in electric emerald when signal passes
         ctx.strokeStyle = isActive
-          ? "rgba(143, 175, 203, 0.68)"
+          ? "rgba(52, 211, 153, 0.82)"
           : g > 0.05
-          ? "rgba(143, 175, 203, " + (0.14 + g * 0.44).toFixed(3) + ")"
+          ? "rgba(52, 211, 153, " + (0.15 + g * 0.62).toFixed(3) + ")"
           : "rgba(166, 173, 169, 0.14)";
-        ctx.lineWidth = isActive ? 1.2 : 1;
+        ctx.lineWidth = isActive ? 1.25 : 1;
         ctx.stroke();
+        ctx.restore();
 
-        // Chip label & subtitle (low-contrast at rest, gently lifted on signal)
+        // Chip label & subtitle (subtle syntax-inspired tones, gently lifted on signal)
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const labelAlpha = Math.min(0.95, 0.66 + g * 0.28);
-        ctx.fillStyle = "rgba(240, 239, 235, " + labelAlpha.toFixed(3) + ")";
-        ctx.font = (n.big ? "600 " : "500 ") + (isMobile ? "10px" : "11px") + ' "IBM Plex Mono", monospace';
-        ctx.fillText(n.label, n.x, n.y - (isMobile ? 4.5 : 5));
+        const labelAlpha = Math.min(0.96, 0.68 + g * 0.28);
+        const labelColor = n.id === "source"
+          ? "rgba(203, 179, 138, " + labelAlpha.toFixed(3) + ")"
+          : n.id === "javac" || n.id === "jvm"
+          ? "rgba(240, 239, 235, " + labelAlpha.toFixed(3) + ")"
+          : "rgba(222, 226, 224, " + labelAlpha.toFixed(3) + ")";
+        ctx.fillStyle = labelColor;
+        ctx.font = (n.big ? "600 " : "500 ") + (isMobile ? "9px" : W < 960 ? "10px" : "11px") + ' "IBM Plex Mono", monospace';
+        ctx.fillText(n.label, n.x, n.y - (isMobile ? 4 : 5));
 
-        const subAlpha = Math.min(0.75, 0.42 + g * 0.26);
-        ctx.fillStyle = "rgba(166, 173, 169, " + subAlpha.toFixed(3) + ")";
-        ctx.font = "400 " + (isMobile ? "8.5px" : "9px") + ' "IBM Plex Mono", monospace';
-        ctx.fillText(n.sub, n.x, n.y + (isMobile ? 7.5 : 8.5));
+        const subAlpha = Math.min(0.86, 0.45 + g * 0.38);
+        ctx.fillStyle = g > 0.25
+          ? "rgba(167, 243, 208, " + subAlpha.toFixed(3) + ")"
+          : "rgba(143, 175, 203, " + (subAlpha * 0.85).toFixed(3) + ")";
+        ctx.font = "400 " + (isMobile ? "7.5px" : W < 960 ? "8.5px" : "9px") + ' "IBM Plex Mono", monospace';
+        ctx.fillText(n.sub, n.x, n.y + (isMobile ? 6.5 : 8.5));
       }
     }
 
@@ -1047,27 +1095,27 @@
     const nodeGlow = new WeakMap();
 
     function spawnDownPulse(docY) {
-      if (rW < 960 || prefersReduced || document.hidden) return;
+      if (prefersReduced || document.hidden) return;
       const activeDown = railPulses.filter((p) => p.dir === 1).length;
-      if (activeDown >= 4) return;
+      if (activeDown >= 3) return;
       lastDownAt = performance.now();
       railPulses.push({
         dir: 1,
         docY,
-        speed: 92 + Math.random() * 20,
+        speed: 88 + Math.random() * 18,
         hit: new WeakSet(),
         replied: false,
       });
     }
 
     function spawnReplyPulse(docY, branchLen) {
-      if (rW < 960 || prefersReduced || document.hidden) return;
+      if (prefersReduced || document.hidden) return;
       const activeUp = railPulses.filter((p) => p.dir === -1).length;
-      if (activeUp >= 4) return;
+      if (activeUp >= 3) return;
       railPulses.push({
         dir: -1,
         docY,
-        speed: 82 + Math.random() * 16,
+        speed: 78 + Math.random() * 16,
         branchLen,
         branchPos: 1,
       });
@@ -1088,8 +1136,10 @@
 
     function drawRail(dt = 0) {
       rctx.clearRect(0, 0, rW, rH);
-      if (rW < 960) return;
 
+      const isPhone = rW <= 640;
+      const isTab = rW > 640 && rW < 960;
+      const navH = isPhone ? 52 : 58;
       const wrapEl = document.querySelector(".wrap");
       const wrapLeft = wrapEl ? wrapEl.getBoundingClientRect().left : 120;
       const railX = getRailX();
@@ -1097,32 +1147,33 @@
       const docH = document.body.scrollHeight;
 
       rctx.beginPath();
-      rctx.moveTo(railX, 58);
+      rctx.moveTo(railX, navH);
       rctx.lineTo(railX, rH);
-      rctx.strokeStyle = "rgba(166, 173, 169, 0.11)";
-      rctx.lineWidth = 1;
+      rctx.strokeStyle = isPhone ? "rgba(166, 173, 169, 0.1)" : "rgba(166, 173, 169, 0.12)";
+      rctx.lineWidth = isPhone ? 0.85 : 1;
       rctx.stroke();
 
       const maxScroll = Math.max(1, docH - rH);
       const progress = scrollY / maxScroll;
-      const scrollTickY = 74 + progress * (rH - 110);
+      const scrollTickY = navH + 16 + progress * (rH - navH - 48);
 
       rctx.beginPath();
-      rctx.arc(railX, scrollTickY, 2.2, 0, Math.PI * 2);
-      rctx.fillStyle = "rgba(143, 175, 203, 0.26)";
+      rctx.arc(railX, scrollTickY, isPhone ? 1.8 : 2.2, 0, Math.PI * 2);
+      rctx.fillStyle = "rgba(52, 211, 153, 0.42)";
       rctx.fill();
 
       const targets = Array.from(document.querySelectorAll("[data-rail], [data-rail-sub]")).map((el) => {
         const rect = el.getBoundingClientRect();
         const isMain = el.hasAttribute("data-rail");
-        const y = rect.top + (isMain ? 104 : 36);
+        const y = rect.top + (isMain ? (isPhone ? 62 : 104) : 36);
+        const branchLen = isPhone ? (isMain ? 7 : 4) : isTab ? (isMain ? 12 : 8) : isMain ? 26 : 18;
         return {
           el,
           isMain,
           label: el.getAttribute("data-rail") || el.getAttribute("data-rail-sub") || "",
           y,
           docY: y + scrollY,
-          branchLen: isMain ? 26 : 18,
+          branchLen,
         };
       });
 
@@ -1134,11 +1185,11 @@
           return vy >= 40 && vy <= rH;
         });
         if (!hasVisibleDown && now - lastDownAt > 6500) {
-          const startDocY = scrollY > 120 ? scrollY + 58 : railBridge.exitDocY || scrollY + rH * 0.85;
+          const startDocY = scrollY > 120 ? scrollY + navH : railBridge.exitDocY || scrollY + rH * 0.85;
           spawnDownPulse(startDocY);
         }
 
-        const topLimit = Math.max(58, railBridge.exitDocY || 58);
+        const topLimit = Math.max(navH, railBridge.exitDocY || navH);
 
         for (let i = railPulses.length - 1; i >= 0; i--) {
           const p = railPulses[i];
@@ -1152,7 +1203,7 @@
                 branchSparks.push({ el: t.el, docY: t.docY, branchLen: t.branchLen, pos: 0 });
                 nodeGlow.set(t.el, 1);
 
-                if (t.isMain && !p.replied && t.y >= 70 && t.y <= rH - 30) {
+                if (t.isMain && !p.replied && t.y >= navH + 12 && t.y <= rH - 30) {
                   p.replied = true;
                   spawnReplyPulse(t.docY, t.branchLen);
                 }
@@ -1188,37 +1239,42 @@
           nodeGlow.set(t.el, g);
         }
 
-        if (t.y < 64 || t.y > rH - 20) return;
+        if (t.y < navH + 6 || t.y > rH - 18) return;
 
         const branchEnd = railX + t.branchLen;
         rctx.beginPath();
-        rctx.moveTo(railX, t.y - 6);
-        rctx.lineTo(railX + 6, t.y);
+        rctx.moveTo(railX, t.y - (isPhone ? 3 : 6));
+        rctx.lineTo(railX + (isPhone ? 3 : 6), t.y);
         rctx.lineTo(branchEnd, t.y);
         rctx.strokeStyle =
           g > 0.1
-            ? "rgba(143, 175, 203, " + (0.18 + g * 0.32).toFixed(2) + ")"
+            ? "rgba(52, 211, 153, " + (0.24 + g * 0.56).toFixed(2) + ")"
             : t.isMain
-            ? "rgba(143, 175, 203, 0.2)"
-            : "rgba(166, 173, 169, 0.13)";
-        rctx.lineWidth = 0.9;
+            ? "rgba(166, 173, 169, 0.22)"
+            : "rgba(166, 173, 169, 0.12)";
+        rctx.lineWidth = isPhone ? 0.8 : 0.9;
         rctx.stroke();
 
         rctx.beginPath();
-        rctx.arc(branchEnd, t.y, 2.1 + g * 0.5, 0, Math.PI * 2);
-        rctx.fillStyle = g > 0.25 ? "rgba(220, 232, 242, " + (g * 0.45).toFixed(2) + ")" : "#0b0d0c";
+        rctx.arc(branchEnd, t.y, (isPhone ? 1.5 : 2.1) + g * 0.6, 0, Math.PI * 2);
+        rctx.fillStyle = g > 0.2 ? "rgba(52, 211, 153, " + (g * 0.65).toFixed(2) + ")" : "#050606";
         rctx.fill();
-        rctx.strokeStyle = t.isMain || g > 0.15 ? "rgba(143, 175, 203, 0.42)" : "rgba(166, 173, 169, 0.22)";
+        rctx.strokeStyle =
+          g > 0.15
+            ? "rgba(52, 211, 153, 0.82)"
+            : t.isMain
+            ? "rgba(143, 175, 203, 0.45)"
+            : "rgba(166, 173, 169, 0.22)";
         rctx.stroke();
 
-        if (wrapLeft > 130) {
+        if (!isPhone && !isTab && wrapLeft > 130) {
           rctx.font = '400 10px "IBM Plex Mono", monospace';
           rctx.fillStyle =
             g > 0.15
-              ? "rgba(220, 232, 242, " + (0.7 + g * 0.3).toFixed(2) + ")"
+              ? "rgba(167, 243, 208, " + (0.72 + g * 0.28).toFixed(2) + ")"
               : t.isMain
-              ? "rgba(143, 175, 203, 0.85)"
-              : "rgba(166, 173, 169, 0.55)";
+              ? "rgba(143, 175, 203, 0.82)"
+              : "rgba(166, 173, 169, 0.5)";
           rctx.textAlign = "left";
           rctx.textBaseline = "middle";
           rctx.fillText(t.label, branchEnd + 7, t.y);
@@ -1227,11 +1283,11 @@
 
       for (const s of branchSparks) {
         const y = s.docY - scrollY;
-        if (y < 60 || y > rH) continue;
+        if (y < navH || y > rH) continue;
         const x = railX + s.pos * s.branchLen;
         rctx.beginPath();
-        rctx.arc(x, y, 2, 0, Math.PI * 2);
-        rctx.fillStyle = "#8fafcb";
+        rctx.arc(x, y, isPhone ? 1.6 : 2.1, 0, Math.PI * 2);
+        rctx.fillStyle = "#34d399";
         rctx.fill();
       }
 
@@ -1240,65 +1296,70 @@
         if (y < 40 || y > rH + 40) continue;
 
         if (p.dir === 1) {
-          const tailY = Math.max(58, y - 34);
+          const tailY = Math.max(navH, y - (isPhone ? 28 : 42));
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
-          grad.addColorStop(0, "rgba(143, 175, 203, 0)");
-          grad.addColorStop(1, "rgba(143, 175, 203, 0.42)");
+          grad.addColorStop(0, "rgba(52, 211, 153, 0)");
+          grad.addColorStop(1, "rgba(52, 211, 153, 0.78)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
           rctx.strokeStyle = grad;
-          rctx.lineWidth = 1.3;
+          rctx.lineWidth = isPhone ? 1.3 : 1.7;
           rctx.stroke();
 
-          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 5.5);
-          halo.addColorStop(0, "rgba(143, 175, 203, 0.28)");
-          halo.addColorStop(1, "rgba(143, 175, 203, 0)");
+          const haloR = isPhone ? 6.5 : 9;
+          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, haloR);
+          halo.addColorStop(0, "rgba(220, 255, 240, 0.75)");
+          halo.addColorStop(0.38, "rgba(52, 211, 153, 0.42)");
+          halo.addColorStop(1, "rgba(52, 211, 153, 0)");
           rctx.beginPath();
-          rctx.arc(railX, y, 5.5, 0, Math.PI * 2);
+          rctx.arc(railX, y, haloR, 0, Math.PI * 2);
           rctx.fillStyle = halo;
           rctx.fill();
 
           rctx.beginPath();
-          rctx.arc(railX, y, 1.5, 0, Math.PI * 2);
-          rctx.fillStyle = "rgba(220, 232, 242, 0.82)";
+          rctx.arc(railX, y, isPhone ? 1.4 : 1.8, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(245, 255, 250, 0.96)";
           rctx.fill();
         } else if (p.branchPos > 0) {
           const x = railX + p.branchPos * p.branchLen;
           rctx.beginPath();
-          rctx.arc(x, y, 1.5, 0, Math.PI * 2);
-          rctx.fillStyle = "rgba(220, 232, 242, 0.65)";
+          rctx.arc(x, y, 1.6, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(167, 243, 208, 0.85)";
           rctx.fill();
         } else {
-          const tailY = Math.min(rH, y + 28);
+          const tailY = Math.min(rH, y + (isPhone ? 24 : 34));
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
-          grad.addColorStop(0, "rgba(220, 232, 242, 0)");
-          grad.addColorStop(1, "rgba(220, 232, 242, 0.34)");
+          grad.addColorStop(0, "rgba(110, 231, 183, 0)");
+          grad.addColorStop(1, "rgba(110, 231, 183, 0.62)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
           rctx.strokeStyle = grad;
-          rctx.lineWidth = 1.2;
+          rctx.lineWidth = isPhone ? 1.2 : 1.5;
           rctx.stroke();
 
-          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 5);
-          halo.addColorStop(0, "rgba(220, 232, 242, 0.22)");
-          halo.addColorStop(1, "rgba(220, 232, 242, 0)");
+          const haloR = isPhone ? 5.5 : 8;
+          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, haloR);
+          halo.addColorStop(0, "rgba(236, 253, 245, 0.68)");
+          halo.addColorStop(0.4, "rgba(52, 211, 153, 0.32)");
+          halo.addColorStop(1, "rgba(52, 211, 153, 0)");
           rctx.beginPath();
-          rctx.arc(railX, y, 5, 0, Math.PI * 2);
+          rctx.arc(railX, y, haloR, 0, Math.PI * 2);
           rctx.fillStyle = halo;
           rctx.fill();
 
           rctx.beginPath();
-          rctx.arc(railX, y, 1.4, 0, Math.PI * 2);
-          rctx.fillStyle = "rgba(240, 239, 235, 0.72)";
+          rctx.arc(railX, y, isPhone ? 1.3 : 1.6, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(245, 255, 250, 0.9)";
           rctx.fill();
         }
-      }    }
+      }
+    }
 
     function loopRail(now) {
       railRaf = 0;
-      if (document.hidden || prefersReduced || rW < 960) return;
+      if (document.hidden || prefersReduced) return;
       const dt = Math.min((now - lastRail) / 1000, 0.05);
       lastRail = now;
       drawRail(dt);
@@ -1306,7 +1367,7 @@
     }
 
     function syncRailLoop() {
-      if (!document.hidden && !prefersReduced && rW >= 960) {
+      if (!document.hidden && !prefersReduced) {
         if (!railRaf) {
           lastRail = performance.now();
           railRaf = requestAnimationFrame(loopRail);
@@ -1644,7 +1705,7 @@
       const bh = Math.round(baseBh * (0.94 + Math.min(n.share, 0.85) * 0.16));
       const nx = n.x * w - bw / 2;
       const ny = n.y * h - bh / 2;
-      ctx.fillStyle = "#121615";
+      ctx.fillStyle = "#0b0d0d";
       ctx.strokeStyle = n.share >= 0.45 ? cfg.color : "rgba(60, 68, 64, 0.9)";
       ctx.lineWidth = n.share >= 0.45 ? 1.2 : 1;
       ctx.beginPath();
@@ -2087,100 +2148,115 @@
     if (type === "bytecode") {
       // 4-cell JVM bytecode shift-register strip (0xCA FE BA BE)
       const bytes = ["CA", "FE", "BA", "BE"];
-      const active = Math.floor(t * 0.35) % bytes.length;
-      const cellW = 14;
-      const gap = 3;
-      const startX = 2;
+      const active = Math.floor(t * 0.4) % bytes.length;
+      const gap = 4;
+      const padX = 2;
+      const cellW = (w - padX * 2 - gap * (bytes.length - 1)) / bytes.length;
       for (let i = 0; i < bytes.length; i++) {
-        const x = startX + i * (cellW + gap);
+        const x = padX + i * (cellW + gap);
         const isOn = i === active;
-        ctx.fillStyle = isOn ? "rgba(143, 175, 203, 0.08)" : "#121615";
-        ctx.strokeStyle = isOn ? "rgba(143, 175, 203, 0.48)" : "rgba(60, 68, 64, 0.5)";
-        ctx.lineWidth = 1;
+        ctx.fillStyle = isOn ? "rgba(52, 211, 153, 0.14)" : "#0b0d0d";
+        ctx.strokeStyle = isOn ? "rgba(52, 211, 153, 0.85)" : "rgba(166, 173, 169, 0.28)";
+        ctx.lineWidth = isOn ? 1.2 : 1;
         ctx.beginPath();
-        ctx.roundRect(x, 3, cellW, h - 6, 3);
+        ctx.roundRect(x, 3, cellW, h - 6, 3.5);
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = '500 7.5px "IBM Plex Mono", monospace';
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = isOn ? "rgba(240, 239, 235, 0.82)" : "#6e7571";
+        ctx.fillStyle = isOn ? "#e8cfa0" : "#b89f78";
         ctx.fillText(bytes[i], x + cellW / 2, h / 2 + 0.5);
       }
       return;
     }
 
     if (type === "tokens") {
-      // Lexer token stream sliding gently along a PCB trace
-      const tokens = ["{ }", "=>", "<T>", ";"];
+      // Lexer token stream sliding gently along a PCB trace (muted syntax hues)
+      const tokens = [
+        { text: "{ }", color: "#c4c9c5" },
+        { text: "=>", color: "#9aa8d6" },
+        { text: "<T>", color: "#cbb38a" },
+        { text: ";", color: "#8fb89a" },
+      ];
       const cy = h / 2;
       ctx.beginPath();
       ctx.moveTo(4, cy);
       ctx.lineTo(w - 4, cy);
-      ctx.strokeStyle = "rgba(166, 173, 169, 0.22)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(166, 173, 169, 0.28)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      const activeIdx = Math.floor(t * 0.3) % tokens.length;
-      const step = (w - 16) / tokens.length;
+      const activeIdx = Math.floor(t * 0.35) % tokens.length;
+      const step = (w - 14) / tokens.length;
       tokens.forEach((tok, i) => {
-        const cx = 8 + step * i + step / 2;
+        const cx = 7 + step * i + step / 2;
         const isLit = i === activeIdx;
-        const bw = 24;
-        const bh = 15;
-        ctx.fillStyle = isLit ? "rgba(198, 214, 228, 0.15)" : "#121615";
-        ctx.strokeStyle = isLit ? "#c6d6e4" : "rgba(60, 68, 64, 0.85)";
-        ctx.lineWidth = 1;
+        const bw = 31;
+        const bh = 19;
+        ctx.fillStyle = isLit ? "rgba(52, 211, 153, 0.14)" : "#0b0d0d";
+        ctx.strokeStyle = isLit ? "rgba(52, 211, 153, 0.85)" : "rgba(166, 173, 169, 0.32)";
+        ctx.lineWidth = isLit ? 1.2 : 1;
         ctx.beginPath();
-        ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3);
+        ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3.5);
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = '500 8px "IBM Plex Mono", monospace';
+        ctx.font = '600 9.5px "IBM Plex Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = isLit ? "#c6d6e4" : "#a6ada9";
-        ctx.fillText(tok, cx, cy + 0.5);
+        ctx.fillStyle = isLit ? "#f0efeb" : tok.color;
+        ctx.fillText(tok.text, cx, cy + 0.5);
       });
       return;
     }
 
     if (type === "ast") {
-      // Minimal AST tree with animated traversal pulse
-      const root = { x: w / 2, y: 6 };
+      // Minimal AST tree with electric emerald traversal pulse
+      const root = { x: w / 2, y: 7 };
       const leaves = [
-        { x: 14, y: h - 6 },
-        { x: w / 2, y: h - 6 },
-        { x: w - 14, y: h - 6 },
+        { x: 16, y: h - 7 },
+        { x: w / 2, y: h - 7 },
+        { x: w - 16, y: h - 7 },
       ];
-      const activeLeaf = Math.floor(t * 0.32) % leaves.length;
-      const phase = (t * 0.32) % 1;
+      const activeLeaf = Math.floor(t * 0.35) % leaves.length;
+      const phase = (t * 0.35) % 1;
 
       leaves.forEach((lf, i) => {
         ctx.beginPath();
         ctx.moveTo(root.x, root.y);
         ctx.lineTo(lf.x, lf.y);
-        ctx.strokeStyle = i === activeLeaf ? "rgba(143, 175, 203, 0.65)" : "rgba(166, 173, 169, 0.25)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = i === activeLeaf ? "rgba(52, 211, 153, 0.72)" : "rgba(166, 173, 169, 0.3)";
+        ctx.lineWidth = i === activeLeaf ? 1.35 : 1.1;
         ctx.stroke();
       });
 
       const target = leaves[activeLeaf];
       const px = root.x + (target.x - root.x) * phase;
       const py = root.y + (target.y - root.y) * phase;
+      const halo = ctx.createRadialGradient(px, py, 0, px, py, 6);
+      halo.addColorStop(0, "rgba(236, 253, 245, 0.9)");
+      halo.addColorStop(0.45, "rgba(52, 211, 153, 0.55)");
+      halo.addColorStop(1, "rgba(52, 211, 153, 0)");
       ctx.beginPath();
-      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#8fafcb";
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
       ctx.fill();
 
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.fill();
+
+      const leafColors = ["#9aa8d6", "#cbb38a", "#8fb89a"];
       [root, ...leaves].forEach((pt, idx) => {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, idx === 0 ? 3.2 : 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = "#121615";
+        ctx.arc(pt.x, pt.y, idx === 0 ? 4.2 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0b0d0d";
         ctx.fill();
-        ctx.strokeStyle = idx === 0 ? "#c6d6e4" : idx - 1 === activeLeaf ? "#8fafcb" : "#6f7672";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = idx === 0 ? "#8fafcb" : idx - 1 === activeLeaf ? "#34d399" : leafColors[idx - 1];
+        ctx.lineWidth = 1.4;
         ctx.stroke();
       });
       return;
@@ -2189,21 +2265,21 @@
     if (type === "stack") {
       // JVM call-stack / heap frame monitor bars
       const frames = [
-        { w: 0.86, color: "#c6d6e4" },
-        { w: 0.64, color: "#6f8fab" },
-        { w: 0.48, color: "#8fafcb" },
-        { w: 0.34, color: "#a6ada9" },
+        { w: 0.88, color: "#34d399" },
+        { w: 0.68, color: "#8fafcb" },
+        { w: 0.52, color: "#cbb38a" },
+        { w: 0.36, color: "#8fb89a" },
       ];
-      const activeCount = 2 + (Math.floor(t * 0.28) % 3);
-      const barH = 3.5;
-      const gap = 2.5;
+      const activeCount = 2 + (Math.floor(t * 0.32) % 3);
+      const barH = 5;
+      const gap = 3;
       frames.forEach((f, i) => {
         const y = h - 4 - (i + 1) * (barH + gap) + gap;
         const visible = i < activeCount;
-        ctx.fillStyle = visible ? f.color : "rgba(60, 68, 64, 0.35)";
-        ctx.globalAlpha = visible ? 0.88 : 0.4;
+        ctx.fillStyle = visible ? f.color : "rgba(166, 173, 169, 0.22)";
+        ctx.globalAlpha = visible ? 0.92 : 0.45;
         ctx.beginPath();
-        ctx.roundRect(4, y, (w - 8) * f.w, barH, 1.5);
+        ctx.roundRect(4, y, (w - 8) * f.w, barH, 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -2211,45 +2287,48 @@
     }
 
     if (type === "steam") {
-      // Minimalist geometric Java coffee cup with gentle rising steam wisps (no mascot/robot)
+      // Minimalist geometric Java coffee cup with gentle rising steam wisps
       const cx = w / 2 - 2;
-      const cupTop = h - 14;
-      const cupH = 12;
-      const cupW = 16;
+      const cupTop = h - 18;
+      const cupH = 15;
+      const cupW = 20;
 
       // Saucer
       ctx.beginPath();
-      ctx.moveTo(cx - cupW / 2 - 3, h - 1.5);
-      ctx.lineTo(cx + cupW / 2 + 3, h - 1.5);
-      ctx.strokeStyle = "rgba(166, 173, 169, 0.55)";
-      ctx.lineWidth = 1.2;
+      ctx.moveTo(cx - cupW / 2 - 4, h - 2);
+      ctx.lineTo(cx + cupW / 2 + 4, h - 2);
+      ctx.strokeStyle = "rgba(212, 214, 209, 0.68)";
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
       // Cup body
-      ctx.fillStyle = "#121615";
-      ctx.strokeStyle = "rgba(166, 173, 169, 0.7)";
-      ctx.lineWidth = 1.2;
+      ctx.fillStyle = "#0b0d0d";
+      ctx.strokeStyle = "rgba(212, 214, 209, 0.82)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(cx - cupW / 2, cupTop, cupW, cupH, [1, 1, 5, 5]);
+      ctx.roundRect(cx - cupW / 2, cupTop, cupW, cupH, [1.5, 1.5, 6, 6]);
       ctx.fill();
       ctx.stroke();
 
       // Handle
       ctx.beginPath();
-      ctx.arc(cx + cupW / 2 + 1, cupTop + cupH / 2 - 0.5, 3.5, -Math.PI / 2, Math.PI / 2);
+      ctx.arc(cx + cupW / 2 + 1, cupTop + cupH / 2 - 0.5, 4.5, -Math.PI / 2, Math.PI / 2);
       ctx.stroke();
 
-      // 3 subtle steam wisps
+      // 3 smooth steam wisps (center wisp electric emerald)
       for (let i = 0; i < 3; i++) {
-        const sx = cx - 4 + i * 4;
-        const drift = Math.sin(t * 2.2 + i * 1.6) * 1.6;
-        const rise = ((t * 0.55 + i * 0.33) % 1);
-        const alpha = Math.sin(rise * Math.PI) * 0.75;
+        const sx = cx - 5 + i * 5;
+        const drift = Math.sin(t * 2.1 + i * 1.6) * 2;
+        const rise = (t * 0.5 + i * 0.33) % 1;
+        const alpha = Math.sin(rise * Math.PI) * 0.88;
         ctx.beginPath();
-        ctx.moveTo(sx, cupTop - 2);
-        ctx.quadraticCurveTo(sx + drift, cupTop - 7, sx - drift * 0.6, cupTop - 13);
-        ctx.strokeStyle = i === 1 ? "rgba(143, 175, 203, " + alpha.toFixed(2) + ")" : "rgba(166, 173, 169, " + alpha.toFixed(2) + ")";
-        ctx.lineWidth = 1.1;
+        ctx.moveTo(sx, cupTop - 2.5);
+        ctx.quadraticCurveTo(sx + drift, cupTop - 9, sx - drift * 0.6, cupTop - 16.5);
+        ctx.strokeStyle =
+          i === 1
+            ? "rgba(52, 211, 153, " + alpha.toFixed(2) + ")"
+            : "rgba(203, 179, 138, " + (alpha * 0.85).toFixed(2) + ")";
+        ctx.lineWidth = 1.35;
         ctx.stroke();
       }
     }
@@ -2300,6 +2379,101 @@
     }
     document.addEventListener("visibilitychange", syncGlyphsLoop);
     syncGlyphsLoop();
+  }
+
+  // Click/tap/keyboard tooltip for compiler glyphs (no hover popups)
+  const glyphTooltip = document.getElementById("glyph-tooltip");
+  let activeGlyphEl = null;
+
+  function positionGlyphTooltip(el) {
+    if (!glyphTooltip || !el) return;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const halfW = Math.min(135, (glyphTooltip.offsetWidth || 240) / 2);
+    const clampedX = Math.max(halfW + 12, Math.min(window.innerWidth - halfW - 12, cx));
+    const placeBelow = r.top < 90;
+    glyphTooltip.style.left = clampedX + "px";
+    glyphTooltip.style.top = (placeBelow ? r.bottom : r.top) + "px";
+    glyphTooltip.classList.toggle("is-below", placeBelow);
+  }
+
+  function closeGlyphTooltip() {
+    if (!glyphTooltip) return;
+    if (activeGlyphEl) {
+      activeGlyphEl.setAttribute("aria-expanded", "false");
+      activeGlyphEl = null;
+    }
+    glyphTooltip.classList.remove("is-open");
+    glyphTooltip.setAttribute("aria-hidden", "true");
+  }
+
+  function openGlyphTooltip(el) {
+    if (!glyphTooltip || !el) return;
+    const text = el.getAttribute("aria-label") || "";
+    if (!text) return;
+    if (activeGlyphEl && activeGlyphEl !== el) {
+      activeGlyphEl.setAttribute("aria-expanded", "false");
+    }
+    activeGlyphEl = el;
+    el.setAttribute("aria-expanded", "true");
+
+    glyphTooltip.textContent = "";
+    const p = document.createElement("p");
+    p.className = "chip-tooltip-desc";
+    p.textContent = text;
+    glyphTooltip.append(p);
+
+    glyphTooltip.classList.add("is-open");
+    glyphTooltip.setAttribute("aria-hidden", "false");
+    positionGlyphTooltip(el);
+  }
+
+  if (glyphTooltip && glyphEls.length > 0) {
+    glyphEls.forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (activeGlyphEl === el) {
+          closeGlyphTooltip();
+        } else {
+          openGlyphTooltip(el);
+        }
+      });
+
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (activeGlyphEl === el) {
+            closeGlyphTooltip();
+          } else {
+            openGlyphTooltip(el);
+          }
+        }
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!activeGlyphEl) return;
+      if (e.target === activeGlyphEl || glyphTooltip.contains(e.target)) return;
+      closeGlyphTooltip();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeGlyphEl) {
+        closeGlyphTooltip();
+      }
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (activeGlyphEl) positionGlyphTooltip(activeGlyphEl);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", () => {
+      if (activeGlyphEl) positionGlyphTooltip(activeGlyphEl);
+    });
   }
 
   // Certificates: open thumbnail in a simple lightbox

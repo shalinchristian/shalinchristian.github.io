@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0d0c" />
+    <meta name="theme-color" content="#050606" />
     <title>Shalin Christian</title>
     <meta
       name="description"
@@ -81,9 +81,12 @@
               <canvas
                 class="compiler-glyph glyph-hero"
                 data-glyph="bytecode"
-                width="68"
-                height="22"
-                aria-hidden="true"
+                width="92"
+                height="28"
+                tabindex="0"
+                role="button"
+                aria-expanded="false"
+                aria-label="Every .class file starts with the magic number 0xCAFEBABE."
               ></canvas>
             </div>
             <h1 class="hero-title reveal-load">
@@ -139,9 +142,12 @@
               <canvas
                 class="compiler-glyph glyph-code"
                 data-glyph="tokens"
-                width="136"
-                height="24"
-                aria-hidden="true"
+                width="168"
+                height="30"
+                tabindex="0"
+                role="button"
+                aria-expanded="false"
+                aria-label="Abstraction: show what an object does, hide how it does it."
               ></canvas>
               <div class="code-window" aria-label="system.js">
                 <div class="code-window-bar">
@@ -186,9 +192,12 @@
             <canvas
               class="compiler-glyph glyph-inline"
               data-glyph="ast"
-              width="68"
-              height="28"
-              aria-hidden="true"
+              width="88"
+              height="36"
+              tabindex="0"
+              role="button"
+              aria-expanded="false"
+              aria-label="Inheritance: a class can reuse and extend another class."
             ></canvas>
           </div>
           <div class="skills-table reveal">
@@ -334,9 +343,12 @@
             <canvas
               class="compiler-glyph glyph-inline"
               data-glyph="stack"
-              width="64"
-              height="26"
-              aria-hidden="true"
+              width="84"
+              height="34"
+              tabindex="0"
+              role="button"
+              aria-expanded="false"
+              aria-label="Encapsulation: keep data private and expose it through methods."
             ></canvas>
           </div>
 
@@ -487,9 +499,12 @@
       <canvas
         class="compiler-glyph glyph-footer"
         data-glyph="steam"
-        width="44"
-        height="34"
-        aria-hidden="true"
+        width="56"
+        height="44"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+        aria-label="Polymorphism: one method call, different behavior per object."
       ></canvas>
       <div class="wrap footer-inner">
         <p class="footer-copy">Copyright 2026 Shalin Christian</p>
@@ -508,6 +523,8 @@
         <a class="lightbox-link" href="#" target="_blank" rel="noreferrer">Open full file &#8599;</a>
       </div>
     </div>
+
+    <div id="glyph-tooltip" class="chip-tooltip glyph-tooltip" role="tooltip" aria-hidden="true"></div>
 
     <script src="script.js"></script>
   </body>
