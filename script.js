@@ -384,133 +384,101 @@
         }
       }
 
+      // Open edge-bleed traces off top/right/bottom edges on desktop
+      if (!isMobile) {
+        const lexTop = pinPoint(nodeMap.lexer, "top", -10);
+        const bcTop = pinPoint(nodeMap.bytecode, "top", 8);
+        const bcRight = pinPoint(nodeMap.bytecode, "right", -4);
+        const jitRight = pinPoint(nodeMap.jit, "right", 4);
+        const outRight = pinPoint(nodeMap.output, "right", -4);
+        const outBot = pinPoint(nodeMap.output, "bottom", 12);
+
+        traces.push(
+          buildTrace("bleed:lexer-top", [lexTop, { x: lexTop.x, y: lexTop.y - 36 }, { x: lexTop.x - 24, y: lexTop.y - 60 }, { x: lexTop.x - 24, y: -6 }], { from: "lexer", to: "edge", layer: "back" }),
+          buildTrace("bleed:bc-top", [bcTop, { x: bcTop.x, y: -6 }], { from: "bytecode", to: "edge", layer: "back" }),
+          buildTrace("bleed:bc-right", [bcRight, { x: bcRight.x + 28, y: bcRight.y }, { x: bcRight.x + 48, y: bcRight.y - 20 }, { x: W + 8, y: bcRight.y - 20 }], { from: "bytecode", to: "edge", layer: "back" }),
+          buildTrace("bleed:jit-right", [jitRight, { x: W + 8, y: jitRight.y }], { from: "jit", to: "edge", layer: "back" }),
+          buildTrace("bleed:out-right", [outRight, { x: W + 8, y: outRight.y }], { from: "output", to: "edge", layer: "back" }),
+          buildTrace("bleed:out-bot", [outBot, { x: outBot.x, y: H + 8 }], { from: "output", to: "edge", layer: "back" })
+        );
+      }
+
       renderStaticBoard();
       resetSimulation();
     }
 
-    // Cache the static PCB layer (dot grid, silkscreen, two copper layers, vias, stubs, chip pins)
+    // Cache the static PCB layer (two quiet copper layers, vias, stubs, chip pins)
     function renderStaticBoard() {
       staticCanvas.width = Math.round(W * dpr);
       staticCanvas.height = Math.round(H * dpr);
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sctx.clearRect(0, 0, W, H);
 
-      // Subtle PCB dot grid in board region
-      const gridLeft = isMobile ? 12 : Math.round(W * 0.47);
-      const gridStep = isMobile ? 22 : 26;
-      sctx.fillStyle = "rgba(166, 173, 169, 0.065)";
-      for (let gx = gridLeft; gx < W - 10; gx += gridStep) {
-        for (let gy = 18; gy < H - 14; gy += gridStep) {
-          sctx.fillRect(gx, gy, 1, 1);
-        }
-      }
-
-      // Faint PCB silkscreen fiducials & board legend
-      if (!isMobile) {
-        const fx = Math.round(W * 0.485);
-        sctx.strokeStyle = "rgba(166, 173, 169, 0.14)";
-        sctx.lineWidth = 1;
-        for (const [cx, cy] of [
-          [fx, 28],
-          [W - 22, 28],
-          [W - 22, H - 22],
-        ]) {
-          sctx.beginPath();
-          sctx.moveTo(cx - 5, cy);
-          sctx.lineTo(cx + 5, cy);
-          sctx.moveTo(cx, cy - 5);
-          sctx.lineTo(cx, cy + 5);
-          sctx.stroke();
-        }
-        sctx.fillStyle = "rgba(166, 173, 169, 0.18)";
-        sctx.font = '400 9px "IBM Plex Mono", monospace';
-        sctx.textAlign = "right";
-        sctx.textBaseline = "middle";
-        sctx.fillText("JVM-PIPE // REV 2.1", W - 36, 28);
-      }
-
-      // 1. Back copper layer traces (dimmer, thinner)
+      // 1. Back copper layer traces (very dim, thin)
       for (const t of traces) {
         if (t.layer !== "back") continue;
         sctx.beginPath();
         sctx.moveTo(t.pts[0].x, t.pts[0].y);
         for (let i = 1; i < t.pts.length; i++) sctx.lineTo(t.pts[i].x, t.pts[i].y);
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.11)";
-        sctx.lineWidth = 1;
+        sctx.strokeStyle = "rgba(143, 175, 203, 0.065)";
+        sctx.lineWidth = 0.9;
         sctx.lineJoin = "round";
         sctx.stroke();
-
-        // Small back-layer vias only at well-spaced bends
-        let lastVia = t.pts[0];
-        for (let i = 1; i < t.pts.length - 1; i++) {
-          const p = t.pts[i];
-          const dPrev = Math.hypot(p.x - lastVia.x, p.y - lastVia.y);
-          const dEnd = Math.hypot(p.x - t.pts[t.pts.length - 1].x, p.y - t.pts[t.pts.length - 1].y);
-          if (dPrev < 18 || dEnd < 16) continue;
-          lastVia = p;
-          sctx.beginPath();
-          sctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-          sctx.fillStyle = PALETTE.bg;
-          sctx.fill();
-          sctx.strokeStyle = "rgba(143, 175, 203, 0.22)";
-          sctx.lineWidth = 0.85;
-          sctx.stroke();
-        }
       }
 
-      // 2. Dead-end fan-out stubs + via rings
+      // 2. Dead-end fan-out stubs + small via rings
       for (const pts of stubs) {
         sctx.beginPath();
         sctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < pts.length; i++) sctx.lineTo(pts[i].x, pts[i].y);
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.13)";
-        sctx.lineWidth = 0.95;
+        sctx.strokeStyle = "rgba(143, 175, 203, 0.075)";
+        sctx.lineWidth = 0.85;
         sctx.stroke();
 
         const tip = pts[pts.length - 1];
         sctx.beginPath();
-        sctx.arc(tip.x, tip.y, 2.1, 0, Math.PI * 2);
+        sctx.arc(tip.x, tip.y, 1.7, 0, Math.PI * 2);
         sctx.fillStyle = PALETTE.bg;
         sctx.fill();
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.26)";
-        sctx.lineWidth = 0.95;
+        sctx.strokeStyle = "rgba(143, 175, 203, 0.14)";
+        sctx.lineWidth = 0.8;
         sctx.stroke();
       }
 
-      // 3. Front copper layer traces (crisper, solder pads at pins, vias at bends)
+      // 3. Front copper layer traces (low-contrast steel)
       for (const t of traces) {
         if (t.layer !== "front") continue;
         sctx.beginPath();
         sctx.moveTo(t.pts[0].x, t.pts[0].y);
         for (let i = 1; i < t.pts.length; i++) sctx.lineTo(t.pts[i].x, t.pts[i].y);
-        sctx.strokeStyle = t.exit ? "rgba(143, 175, 203, 0.26)" : "rgba(143, 175, 203, 0.28)";
-        sctx.lineWidth = 1.35;
+        sctx.strokeStyle = t.exit ? "rgba(143, 175, 203, 0.11)" : "rgba(143, 175, 203, 0.13)";
+        sctx.lineWidth = 1;
         sctx.lineJoin = "round";
         sctx.stroke();
 
-        // Clean bend vias only where segments have breathing room
+        // Subtle bend vias where segments have breathing room
         let lastVia = t.pts[0];
         for (let i = 1; i < t.pts.length - 1; i++) {
           const p = t.pts[i];
           const dPrev = Math.hypot(p.x - lastVia.x, p.y - lastVia.y);
           const dEnd = Math.hypot(p.x - t.pts[t.pts.length - 1].x, p.y - t.pts[t.pts.length - 1].y);
-          if (dPrev < 18 || dEnd < 16) continue;
+          if (dPrev < 22 || dEnd < 18) continue;
           lastVia = p;
           sctx.beginPath();
-          sctx.arc(p.x, p.y, 2.1, 0, Math.PI * 2);
+          sctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
           sctx.fillStyle = PALETTE.bg;
           sctx.fill();
-          sctx.strokeStyle = "rgba(143, 175, 203, 0.42)";
-          sctx.lineWidth = 1;
+          sctx.strokeStyle = "rgba(143, 175, 203, 0.18)";
+          sctx.lineWidth = 0.8;
           sctx.stroke();
         }
 
-        // Copper solder pads where trace meets chip pins
+        // Small pin pads
         const padPts = t.exit ? [t.pts[0]] : [t.pts[0], t.pts[t.pts.length - 1]];
         for (const p of padPts) {
           sctx.beginPath();
-          sctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
-          sctx.fillStyle = "rgba(143, 175, 203, 0.55)";
+          sctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+          sctx.fillStyle = "rgba(143, 175, 203, 0.22)";
           sctx.fill();
         }
       }
@@ -518,48 +486,40 @@
       // Rail exit handoff via
       if (exitPoint) {
         sctx.beginPath();
-        sctx.arc(exitPoint.x, exitPoint.y, 3.6, 0, Math.PI * 2);
+        sctx.arc(exitPoint.x, exitPoint.y, 2.8, 0, Math.PI * 2);
         sctx.fillStyle = PALETTE.bg;
         sctx.fill();
-        sctx.strokeStyle = "rgba(143, 175, 203, 0.72)";
-        sctx.lineWidth = 1.3;
+        sctx.strokeStyle = "rgba(143, 175, 203, 0.28)";
+        sctx.lineWidth = 1;
         sctx.stroke();
       }
 
-      // 4. Static IC pins & silkscreen component designators (U1..U9)
+      // 4. Static IC pins
       for (const n of nodes) {
         const x = n.x - n.w / 2;
         const y = n.y - n.h / 2;
 
-        sctx.strokeStyle = "rgba(166, 173, 169, 0.3)";
-        sctx.lineWidth = 1.1;
+        sctx.strokeStyle = "rgba(166, 173, 169, 0.13)";
+        sctx.lineWidth = 0.9;
         const topPins = n.big ? 6 : 4;
         for (let i = 0; i < topPins; i++) {
           const px = x + ((i + 1) * n.w) / (topPins + 1);
           sctx.beginPath();
-          sctx.moveTo(px, y - 4.5);
+          sctx.moveTo(px, y - 3.5);
           sctx.lineTo(px, y);
           sctx.moveTo(px, y + n.h);
-          sctx.lineTo(px, y + n.h + 4.5);
+          sctx.lineTo(px, y + n.h + 3.5);
           sctx.stroke();
         }
         const sidePins = n.big ? 3 : 2;
         for (let i = 0; i < sidePins; i++) {
           const py = y + ((i + 1) * n.h) / (sidePins + 1);
           sctx.beginPath();
-          sctx.moveTo(x - 4, py);
+          sctx.moveTo(x - 3.5, py);
           sctx.lineTo(x, py);
           sctx.moveTo(x + n.w, py);
-          sctx.lineTo(x + n.w + 4, py);
+          sctx.lineTo(x + n.w + 3.5, py);
           sctx.stroke();
-        }
-
-        if (!isMobile) {
-          sctx.fillStyle = "rgba(166, 173, 169, 0.22)";
-          sctx.font = '400 8.5px "IBM Plex Mono", monospace';
-          sctx.textAlign = "left";
-          sctx.textBaseline = "bottom";
-          sctx.fillText(n.ref, x + 1, y - 6);
         }
       }
     }
@@ -625,75 +585,59 @@
     function emitPulse(traceId, opts = {}) {
       const trace = traceMap[traceId];
       if (!trace) return;
-      const pxSpeed = opts.pxSpeed || (isMobile ? 145 : 195);
+      const pxSpeed = opts.pxSpeed || (isMobile ? 74 : 96);
       const speed = pxSpeed / Math.max(trace.total, 60);
       activePulses.push({
         trace,
         pos: 0,
-        speed: Math.max(0.32, Math.min(1.45, speed)),
-        packet: opts.packet || "",
+        speed: Math.max(0.16, Math.min(0.72, speed)),
         color: opts.color || PALETTE.accent,
-        intensity: opts.intensity || 1,
-        tailLen: opts.tailLen || 0.28,
+        intensity: opts.intensity || 0.85,
+        tailLen: opts.tailLen || 0.15,
         onArrive: opts.onArrive || null,
       });
     }
 
     function startPipelineRun() {
       runCount += 1;
-      const isHotRun = runCount % 3 === 0;
+      let branchesDone = 0;
+      function finishBranch() {
+        branchesDone += 1;
+        if (branchesDone === 2) {
+          schedule(3.6, startPipelineRun);
+        }
+      }
 
-      // Stage 1: Main.java wakes up and sends source snippet to lexer
-      triggerChip("source", 0.26, () => {
+      // Main.java -> lexer -> parser -> javac -> bytecode -> JVM -> interpreter / JIT -> output
+      triggerChip("source", 0.34, () => {
         emitPulse("source->lexer", {
-          packet: "class Main {",
-          color: PALETTE.accent,
           onArrive: () => {
-            // Stage 2: lexer tokenizes and sends tokens to parser
-            triggerChip("lexer", 0.28, () => {
+            triggerChip("lexer", 0.34, () => {
               emitPulse("lexer->parser", {
-                packet: "[class][Main][{]",
-                color: PALETTE.accent,
                 onArrive: () => {
-                  // Stage 3: parser builds AST and sends to javac
-                  triggerChip("parser", 0.30, () => {
+                  triggerChip("parser", 0.36, () => {
                     emitPulse("parser->javac", {
-                      packet: "AST",
-                      color: PALETTE.accent,
                       onArrive: () => {
-                        // Stage 4: javac compiles AST into bytecode
-                        triggerChip("javac", 0.40, () => {
+                        triggerChip("javac", 0.42, () => {
                           emitPulse("javac->bytecode", {
-                            packet: "0xCAFEBABE",
                             color: PALETTE.reply,
-                            intensity: 1.1,
                             onArrive: () => {
-                              // Stage 5: bytecode loads into JVM
-                              triggerChip("bytecode", 0.26, () => {
+                              triggerChip("bytecode", 0.32, () => {
                                 emitPulse("bytecode->jvm", {
-                                  packet: ".class",
-                                  color: PALETTE.accent,
                                   onArrive: () => {
-                                    // Stage 6: JVM fans out to interpreter and JIT
-                                    triggerChip("jvm", 0.42, () => {
-                                      // Interpreter branch fires immediately
+                                    triggerChip("jvm", 0.44, () => {
+                                      // Interpreter path
                                       emitPulse("jvm->interp", {
-                                        packet: "iload_1 · iadd",
-                                        color: PALETTE.accent,
-                                        intensity: isHotRun ? 0.65 : 1.0,
                                         onArrive: () => {
-                                          triggerChip("interp", 0.28, () => {
+                                          triggerChip("interp", 0.34, () => {
                                             emitPulse("interp->output", {
-                                              packet: "Hello, world",
-                                              color: PALETTE.accent,
-                                              intensity: isHotRun ? 0.65 : 1.0,
                                               onArrive: () => {
-                                                triggerChip("output", 0.30, () => {
+                                                triggerChip("output", 0.36, () => {
                                                   if (!isMobile && traceMap["exit:output"]) {
                                                     emitPulse("exit:output", {
-                                                      color: PALETTE.accent,
-                                                      pxSpeed: 230,
-                                                      tailLen: 0.22,
+                                                      pxSpeed: 105,
+                                                      tailLen: 0.12,
+                                                      intensity: 0.65,
                                                       onArrive: () => {
                                                         if (exitPoint) {
                                                           const rect = heroCanvas.getBoundingClientRect();
@@ -702,76 +646,35 @@
                                                       },
                                                     });
                                                   }
-                                                }, isHotRun ? 0.85 : 1.05);
+                                                  finishBranch();
+                                                });
                                               },
                                             });
-                                            // Occasional secondary exit bus pulse from interpreter
-                                            if (!isMobile && runCount % 2 === 0 && traceMap["exit:interp"]) {
-                                              emitPulse("exit:interp", {
-                                                color: PALETTE.accent,
-                                                intensity: 0.72,
-                                                pxSpeed: 210,
-                                                tailLen: 0.2,
-                                                onArrive: () => {
-                                                  if (exitPoint) {
-                                                    const rect = heroCanvas.getBoundingClientRect();
-                                                    railBridge.handoff(rect.top + window.scrollY + exitPoint.y);
-                                                  }
-                                                },
-                                              });
-                                            }
-                                          }, isHotRun ? 0.7 : 1.0);
+                                          });
                                         },
                                       });
 
-                                      // JIT branch fires slightly later (faster & stronger on hot runs)
-                                      const jitDelay = isHotRun ? 0.12 : 0.28;
-                                      schedule(jitDelay, () => {
+                                      // JIT path fires gently after a small offset
+                                      schedule(0.55, () => {
                                         emitPulse("jvm->jit", {
-                                          packet: isHotRun ? "tier-4 native" : "hotspot → x64",
-                                          color: isHotRun ? PALETTE.reply : PALETTE.accent,
-                                          intensity: isHotRun ? 1.25 : 0.9,
-                                          pxSpeed: isHotRun ? (isMobile ? 175 : 235) : (isMobile ? 150 : 200),
                                           onArrive: () => {
-                                            triggerChip("jit", isHotRun ? 0.34 : 0.26, () => {
+                                            triggerChip("jit", 0.34, () => {
                                               emitPulse("jit->output", {
-                                                packet: "Hello, world",
-                                                color: isHotRun ? PALETTE.reply : PALETTE.accent,
-                                                intensity: isHotRun ? 1.25 : 0.9,
-                                                pxSpeed: isHotRun ? (isMobile ? 185 : 245) : (isMobile ? 155 : 205),
                                                 onArrive: () => {
-                                                  triggerChip("output", 0.32, () => {
-                                                    if (isHotRun && !isMobile && traceMap["exit:output"]) {
-                                                      emitPulse("exit:output", {
-                                                        color: PALETTE.reply,
-                                                        intensity: 1.1,
-                                                        pxSpeed: 250,
-                                                        tailLen: 0.24,
-                                                        onArrive: () => {
-                                                          if (exitPoint) {
-                                                            const rect = heroCanvas.getBoundingClientRect();
-                                                            railBridge.handoff(rect.top + window.scrollY + exitPoint.y);
-                                                          }
-                                                        },
-                                                      });
-                                                    }
-                                                  }, isHotRun ? 1.2 : 0.95);
+                                                  triggerChip("output", 0.32, finishBranch);
                                                 },
                                               });
-                                            }, isHotRun ? 1.25 : 0.95);
+                                            });
                                           },
                                         });
                                       });
-
-                                      // Queue the next pipeline run after a short breathing pause
-                                      schedule(isHotRun ? 2.45 : 2.85, startPipelineRun);
-                                    }, 1.15);
+                                    });
                                   },
                                 });
                               });
                             },
                           });
-                        }, 1.15);
+                        });
                       },
                     });
                   });
@@ -785,19 +688,12 @@
 
     function resetSimulation() {
       activePulses = [];
+      ambientPulses = [];
       scheduled = [];
       runCount = 0;
 
-      // Subtle ambient pulses on back-layer traces so the board is never dead
-      const bgTraces = traces.filter((t) => t.layer === "back");
-      ambientPulses = bgTraces.map((trace, idx) => ({
-        trace,
-        pos: (idx * 0.29) % 1,
-        speed: 0.11 + (idx % 3) * 0.03,
-      }));
-
       if (!prefersReduced) {
-        schedule(0.2, startPipelineRun);
+        schedule(0.6, startPipelineRun);
       }
     }
 
@@ -811,92 +707,41 @@
       const rgb = color === PALETTE.reply ? "220, 232, 242" : "143, 175, 203";
       const head = subPts[subPts.length - 1];
 
-      // Segmented tail along the actual 45-deg bends so it fades smoothly around corners
-      const steps = Math.max(3, Math.min(12, Math.round(tailLen * 36)));
+      // Short faint tail along the 45-deg bends
+      const steps = Math.max(3, Math.min(8, Math.round(tailLen * 32)));
       for (let i = 0; i < steps; i++) {
         const f0 = i / steps;
         const f1 = (i + 1) / steps;
         const segPts = sliceTrace(trace, uStart + (uEnd - uStart) * f0, uStart + (uEnd - uStart) * f1);
         if (segPts.length < 2) continue;
 
-        const alpha = Math.pow(f1, 1.8) * (isAmbient ? 0.26 : 0.78 * Math.min(1.2, intensity));
+        const alpha = Math.pow(f1, 2) * (isAmbient ? 0.14 : 0.36 * Math.min(1, intensity));
         ctx.beginPath();
         ctx.moveTo(segPts[0].x, segPts[0].y);
         for (let k = 1; k < segPts.length; k++) ctx.lineTo(segPts[k].x, segPts[k].y);
         ctx.strokeStyle = "rgba(" + rgb + ", " + alpha.toFixed(3) + ")";
-        ctx.lineWidth = isAmbient ? 1.4 : 1.4 + f1 * 1.6;
+        ctx.lineWidth = isAmbient ? 1 : 0.95 + f1 * 0.55;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.stroke();
       }
 
-      // Soft outer halo at head
-      const haloR = isAmbient ? 6 : 14 * Math.min(1.25, intensity);
+      // Small soft halo at head
+      const haloR = isAmbient ? 4.5 : 8.5;
       const halo = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, haloR);
-      halo.addColorStop(0, "rgba(" + rgb + ", " + (isAmbient ? "0.28" : "0.55") + ")");
-      halo.addColorStop(0.45, "rgba(" + rgb + ", " + (isAmbient ? "0.08" : "0.18") + ")");
+      halo.addColorStop(0, "rgba(" + rgb + ", " + (isAmbient ? "0.18" : "0.32") + ")");
+      halo.addColorStop(0.5, "rgba(" + rgb + ", " + (isAmbient ? "0.05" : "0.09") + ")");
       halo.addColorStop(1, "rgba(" + rgb + ", 0)");
       ctx.beginPath();
       ctx.arc(head.x, head.y, haloR, 0, Math.PI * 2);
       ctx.fillStyle = halo;
       ctx.fill();
 
-      // Bright head core
+      // Soft dot core
       ctx.beginPath();
-      ctx.arc(head.x, head.y, isAmbient ? 1.35 : 2.35, 0, Math.PI * 2);
-      ctx.fillStyle = isAmbient ? "rgba(" + rgb + ", 0.55)" : PALETTE.ink;
+      ctx.arc(head.x, head.y, isAmbient ? 1.1 : 1.65, 0, Math.PI * 2);
+      ctx.fillStyle = isAmbient ? "rgba(" + rgb + ", 0.45)" : "rgba(220, 232, 242, 0.88)";
       ctx.fill();
-    }
-
-    function drawPacketPill(trace, pos, text, color) {
-      if (!text) return;
-      // Smooth fade in after leaving source chip, fade out before entering target
-      const margin = isMobile ? 0.18 : 0.13;
-      const fadeIn = Math.min(1, Math.max(0, (pos - margin) / 0.13));
-      const fadeOut = Math.min(1, Math.max(0, (1 - margin - pos) / 0.13));
-      const alpha = Math.min(fadeIn, fadeOut) * 0.88;
-      if (alpha <= 0.03) return;
-
-      const pt = pointOnTrace(trace, pos);
-      const fontSize = isMobile ? 8 : 9.5;
-      ctx.font = '500 ' + fontSize + 'px "IBM Plex Mono", monospace';
-      const tw = ctx.measureText(text).width;
-      const padX = isMobile ? 4.5 : 6;
-      const pillW = tw + padX * 2;
-      const pillH = isMobile ? 14 : 16;
-
-      // Offset slightly above/beside the trace so it rides cleanly without covering the pulse head
-      let lx = pt.x + pt.nx * 13;
-      let ly = pt.y + pt.ny * 13;
-      if (Math.abs(pt.ny) < 0.3) {
-        // Mostly vertical trace: nudge slightly to the right unless near right edge
-        lx = pt.x + (pt.x > W - pillW - 22 ? -(pillW / 2 + 9) : pillW / 2 + 9);
-        ly = pt.y;
-      } else {
-        ly = pt.y - 14;
-      }
-
-      lx = Math.max(pillW / 2 + 6, Math.min(W - pillW / 2 - 6, lx));
-      ly = Math.max(pillH / 2 + 6, Math.min(H - pillH / 2 - 6, ly));
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = "rgba(11, 13, 12, 0.86)";
-      ctx.strokeStyle =
-        color === PALETTE.reply
-          ? "rgba(220, 232, 242, 0.38)"
-          : "rgba(143, 175, 203, 0.32)";
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.roundRect(lx - pillW / 2, ly - pillH / 2, pillW, pillH, 3);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = color === PALETTE.reply ? PALETTE.reply : "#c8d9e8";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, lx, ly + 0.5);
-      ctx.restore();
     }
 
     function showTooltip(node) {
@@ -1048,8 +893,8 @@
         }
       }
 
-      // 3. Decay chip & trace states
-      const decay = Math.pow(0.08, dt);
+      // 3. Decay chip & trace states gently
+      const decay = Math.pow(0.16, dt);
       for (const t of traces) {
         t.glow *= decay;
       }
@@ -1057,43 +902,35 @@
         if (n.processing > 0 && !prefersReduced) {
           n.processing = Math.max(0, n.processing - dt);
           n.procPhase += dt;
-          n.glow = Math.max(n.glow, 0.88);
+          n.glow = Math.min(1, n.glow + dt * 3.2);
         } else {
-          n.glow *= Math.pow(0.18, dt);
+          n.glow *= Math.pow(0.28, dt);
         }
-        n.replyGlow *= Math.pow(0.14, dt);
+        n.replyGlow *= Math.pow(0.22, dt);
       }
 
-      // Highlight traces connected to hovered/pinned chip or carrying active signal
+      // Subtle trace highlight for hovered/pinned chip or active signal
       for (const t of traces) {
         const hoverBoost =
-          activeChip && (t.from === activeChip.id || t.to === activeChip.id) ? 0.42 : 0;
+          activeChip && (t.from === activeChip.id || t.to === activeChip.id) ? 0.35 : 0;
         const g = Math.max(t.glow, hoverBoost);
-        if (g > 0.04) {
+        if (g > 0.03) {
           ctx.beginPath();
           ctx.moveTo(t.pts[0].x, t.pts[0].y);
           for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
-          ctx.strokeStyle = "rgba(143, 175, 203, " + Math.min(0.75, g * 0.68).toFixed(3) + ")";
-          ctx.lineWidth = t.layer === "back" ? 1.3 : 1.7;
+          ctx.strokeStyle = "rgba(143, 175, 203, " + Math.min(0.32, g * 0.28).toFixed(3) + ")";
+          ctx.lineWidth = 1.1;
           ctx.lineJoin = "round";
           ctx.stroke();
         }
       }
 
-      // 4. Faint ambient pulses on back-layer traces
-      if (!prefersReduced) {
-        for (const ap of ambientPulses) {
-          ap.pos = (ap.pos + ap.speed * dt) % 1;
-          drawCurvedPulse(ap.trace, ap.pos, 0.16, PALETTE.accent, 0.5, true);
-        }
-      }
-
-      // 5. Main story pulses along front-layer traces
+      // 4. Main story pulses along front-layer traces
       if (!prefersReduced) {
         for (let i = activePulses.length - 1; i >= 0; i--) {
           const p = activePulses[i];
           p.pos += p.speed * dt;
-          p.trace.glow = Math.max(p.trace.glow, 0.72 * p.intensity);
+          p.trace.glow = Math.max(p.trace.glow, 0.55 * p.intensity);
 
           if (p.pos >= 1) {
             const cb = p.onArrive;
@@ -1104,128 +941,55 @@
 
           drawCurvedPulse(p.trace, p.pos, p.tailLen, p.color, p.intensity, false);
         }
-
-        // Draw riding data packet pills on top of traces/pulses
-        for (const p of activePulses) {
-          if (p.packet) {
-            drawPacketPill(p.trace, p.pos, p.packet, p.color);
-          }
-        }
       } else {
-        // Static lit board for prefers-reduced-motion
+        // Static quiet board for prefers-reduced-motion
         if (traceMap["javac->bytecode"]) {
-          drawCurvedPulse(traceMap["javac->bytecode"], 0.62, 0.25, PALETTE.reply, 0.85, false);
-        }
-        if (traceMap["jvm->jit"]) {
-          drawCurvedPulse(traceMap["jvm->jit"], 0.55, 0.24, PALETTE.accent, 0.8, false);
+          drawCurvedPulse(traceMap["javac->bytecode"], 0.62, 0.14, PALETTE.reply, 0.7, false);
         }
       }
 
-      // 6. Render chips (body, inner sheen, border, LED, processing tick, typography)
+      // 5. Render chips (dark body, quiet border that brightens gently when signal passes)
       const rect = heroCanvas.getBoundingClientRect();
       const mx = mouse.x - rect.left;
       const my = mouse.y - rect.top;
 
       for (const n of nodes) {
         const hoverDist = Math.hypot(mx - n.x, my - n.y);
-        const proximity = hoverDist < 95 ? (1 - hoverDist / 95) * 0.45 : 0;
+        const proximity = hoverDist < 85 ? (1 - hoverDist / 85) * 0.25 : 0;
         const isActive = activeChip && activeChip.id === n.id;
-        const staticLit = prefersReduced && (n.id === "source" || n.id === "javac" || n.id === "jvm") ? 0.6 : 0;
-        const g = isActive ? 1 : Math.min(1.15, Math.max(n.glow, proximity, staticLit));
-        const isProcessing = n.processing > 0 && !prefersReduced;
+        const staticLit = prefersReduced && (n.id === "javac" || n.id === "jvm") ? 0.45 : 0;
+        const g = isActive ? 0.9 : Math.min(1, Math.max(n.glow, proximity, staticLit));
 
         const x = n.x - n.w / 2;
         const y = n.y - n.h / 2;
 
-        // Soft outer chip aura when energized
-        if (g > 0.22) {
-          ctx.save();
-          ctx.shadowColor =
-            n.replyGlow > 0.3
-              ? "rgba(220, 232, 242, " + (0.28 * g).toFixed(3) + ")"
-              : "rgba(143, 175, 203, " + (0.3 * g).toFixed(3) + ")";
-          ctx.shadowBlur = 14 * g;
-          ctx.fillStyle = PALETTE.surf;
-          ctx.beginPath();
-          ctx.roundRect(x, y, n.w, n.h, 4);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Chip body fill + subtle radial inner sheen
+        // Quiet dark chip body
         ctx.beginPath();
-        ctx.roundRect(x, y, n.w, n.h, 4);
-        if (g > 0.15) {
-          const inner = ctx.createRadialGradient(n.x, n.y - 4, 2, n.x, n.y, n.w * 0.75);
-          inner.addColorStop(0, isActive ? "#1e272e" : "#1a2228");
-          inner.addColorStop(1, PALETTE.surf);
-          ctx.fillStyle = inner;
-        } else {
-          ctx.fillStyle = PALETTE.surf;
-        }
+        ctx.roundRect(x, y, n.w, n.h, 3.5);
+        ctx.fillStyle = PALETTE.surf;
         ctx.fill();
 
-        // Chip border
-        const borderRgb = n.replyGlow > 0.3 || g > 1.0 ? "220, 232, 242" : "143, 175, 203";
+        // Subtle border that fades gently brighter when signal passes
         ctx.strokeStyle = isActive
-          ? PALETTE.accent
-          : g > 0.12
-          ? "rgba(" + borderRgb + ", " + Math.min(0.95, 0.32 + g * 0.58).toFixed(3) + ")"
-          : "rgba(166, 173, 169, 0.24)";
-        ctx.lineWidth = isActive || isProcessing ? 1.4 : 1.05;
+          ? "rgba(143, 175, 203, 0.68)"
+          : g > 0.05
+          ? "rgba(143, 175, 203, " + (0.14 + g * 0.44).toFixed(3) + ")"
+          : "rgba(166, 173, 169, 0.14)";
+        ctx.lineWidth = isActive ? 1.2 : 1;
         ctx.stroke();
 
-        // Subtle inner bevel line on big chips (javac, JVM)
-        if (n.big) {
-          ctx.strokeStyle = "rgba(143, 175, 203, " + (0.08 + g * 0.14).toFixed(3) + ")";
-          ctx.lineWidth = 0.75;
-          ctx.beginPath();
-          ctx.roundRect(x + 2.5, y + 2.5, n.w - 5, n.h - 5, 2.5);
-          ctx.stroke();
-        }
-
-        // Status LED (blinks crisply while processing, glows on arrival)
-        const ledX = x + 6.5;
-        const ledY = y + 6.5;
-        const blinkOn = isProcessing ? Math.sin(n.procPhase * 34) > -0.15 : false;
-        const ledBright = blinkOn ? 1 : g > 0.25 ? Math.min(0.9, g * 0.85) : 0.28;
-
-        if (blinkOn || g > 0.45) {
-          const ledHalo = ctx.createRadialGradient(ledX, ledY, 0, ledX, ledY, 6.5);
-          ledHalo.addColorStop(0, "rgba(220, 232, 242, " + (ledBright * 0.6).toFixed(3) + ")");
-          ledHalo.addColorStop(1, "rgba(143, 175, 203, 0)");
-          ctx.beginPath();
-          ctx.arc(ledX, ledY, 6.5, 0, Math.PI * 2);
-          ctx.fillStyle = ledHalo;
-          ctx.fill();
-        }
-
-        ctx.beginPath();
-        ctx.arc(ledX, ledY, blinkOn ? 1.85 : 1.45, 0, Math.PI * 2);
-        ctx.fillStyle =
-          blinkOn
-            ? PALETTE.reply
-            : "rgba(143, 175, 203, " + ledBright.toFixed(3) + ")";
-        ctx.fill();
-
-        // Subtle processing progress bar along bottom inner edge
-        if (isProcessing && n.procDuration > 0) {
-          const progress = 1 - n.processing / n.procDuration;
-          const barW = (n.w - 10) * Math.max(0.08, Math.min(1, progress));
-          ctx.fillStyle = "rgba(143, 175, 203, 0.78)";
-          ctx.fillRect(x + 5, y + n.h - 3.2, barW, 1.5);
-        }
-
-        // Chip label & subtitle
+        // Chip label & subtitle (low-contrast at rest, gently lifted on signal)
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = g > 0.45 ? "#ffffff" : PALETTE.ink;
-        ctx.font = (n.big ? "600 " : "500 ") + (isMobile ? "10px" : "11.5px") + ' "IBM Plex Mono", monospace';
-        ctx.fillText(n.label, n.x, n.y - (isMobile ? 4.5 : 5.5));
+        const labelAlpha = Math.min(0.95, 0.66 + g * 0.28);
+        ctx.fillStyle = "rgba(240, 239, 235, " + labelAlpha.toFixed(3) + ")";
+        ctx.font = (n.big ? "600 " : "500 ") + (isMobile ? "10px" : "11px") + ' "IBM Plex Mono", monospace';
+        ctx.fillText(n.label, n.x, n.y - (isMobile ? 4.5 : 5));
 
-        ctx.fillStyle = g > 0.5 ? PALETTE.accent : PALETTE.muted;
-        ctx.font = "400 " + (isMobile ? "8.5px" : "9.5px") + ' "IBM Plex Mono", monospace';
-        ctx.fillText(n.sub, n.x, n.y + (isMobile ? 7.5 : 9));
+        const subAlpha = Math.min(0.75, 0.42 + g * 0.26);
+        ctx.fillStyle = "rgba(166, 173, 169, " + subAlpha.toFixed(3) + ")";
+        ctx.font = "400 " + (isMobile ? "8.5px" : "9px") + ' "IBM Plex Mono", monospace';
+        ctx.fillText(n.sub, n.x, n.y + (isMobile ? 7.5 : 8.5));
       }
     }
 
@@ -1290,7 +1054,7 @@
       railPulses.push({
         dir: 1,
         docY,
-        speed: 195 + Math.random() * 45,
+        speed: 92 + Math.random() * 20,
         hit: new WeakSet(),
         replied: false,
       });
@@ -1303,7 +1067,7 @@
       railPulses.push({
         dir: -1,
         docY,
-        speed: 170 + Math.random() * 35,
+        speed: 82 + Math.random() * 16,
         branchLen,
         branchPos: 1,
       });
@@ -1335,7 +1099,7 @@
       rctx.beginPath();
       rctx.moveTo(railX, 58);
       rctx.lineTo(railX, rH);
-      rctx.strokeStyle = "rgba(166, 173, 169, 0.2)";
+      rctx.strokeStyle = "rgba(166, 173, 169, 0.11)";
       rctx.lineWidth = 1;
       rctx.stroke();
 
@@ -1345,7 +1109,7 @@
 
       rctx.beginPath();
       rctx.arc(railX, scrollTickY, 2.2, 0, Math.PI * 2);
-      rctx.fillStyle = "rgba(143, 175, 203, 0.55)";
+      rctx.fillStyle = "rgba(143, 175, 203, 0.26)";
       rctx.fill();
 
       const targets = Array.from(document.querySelectorAll("[data-rail], [data-rail-sub]")).map((el) => {
@@ -1369,7 +1133,7 @@
           const vy = p.docY - scrollY;
           return vy >= 40 && vy <= rH;
         });
-        if (!hasVisibleDown && now - lastDownAt > 1300) {
+        if (!hasVisibleDown && now - lastDownAt > 6500) {
           const startDocY = scrollY > 120 ? scrollY + 58 : railBridge.exitDocY || scrollY + rH * 0.85;
           spawnDownPulse(startDocY);
         }
@@ -1433,18 +1197,18 @@
         rctx.lineTo(branchEnd, t.y);
         rctx.strokeStyle =
           g > 0.1
-            ? "rgba(143, 175, 203, " + (0.45 + g * 0.5).toFixed(2) + ")"
+            ? "rgba(143, 175, 203, " + (0.18 + g * 0.32).toFixed(2) + ")"
             : t.isMain
-            ? "rgba(143, 175, 203, 0.45)"
-            : "rgba(166, 173, 169, 0.28)";
-        rctx.lineWidth = 1;
+            ? "rgba(143, 175, 203, 0.2)"
+            : "rgba(166, 173, 169, 0.13)";
+        rctx.lineWidth = 0.9;
         rctx.stroke();
 
         rctx.beginPath();
-        rctx.arc(branchEnd, t.y, 2.3 + g * 0.9, 0, Math.PI * 2);
-        rctx.fillStyle = g > 0.25 ? "rgba(220, 232, 242, " + (g * 0.9).toFixed(2) + ")" : "#0b0d0c";
+        rctx.arc(branchEnd, t.y, 2.1 + g * 0.5, 0, Math.PI * 2);
+        rctx.fillStyle = g > 0.25 ? "rgba(220, 232, 242, " + (g * 0.45).toFixed(2) + ")" : "#0b0d0c";
         rctx.fill();
-        rctx.strokeStyle = t.isMain || g > 0.15 ? "#8fafcb" : "rgba(166, 173, 169, 0.5)";
+        rctx.strokeStyle = t.isMain || g > 0.15 ? "rgba(143, 175, 203, 0.42)" : "rgba(166, 173, 169, 0.22)";
         rctx.stroke();
 
         if (wrapLeft > 130) {
@@ -1476,62 +1240,61 @@
         if (y < 40 || y > rH + 40) continue;
 
         if (p.dir === 1) {
-          const tailY = Math.max(58, y - 54);
+          const tailY = Math.max(58, y - 34);
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
           grad.addColorStop(0, "rgba(143, 175, 203, 0)");
-          grad.addColorStop(1, "rgba(143, 175, 203, 0.92)");
+          grad.addColorStop(1, "rgba(143, 175, 203, 0.42)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
           rctx.strokeStyle = grad;
-          rctx.lineWidth = 2.4;
+          rctx.lineWidth = 1.3;
           rctx.stroke();
 
-          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 9);
-          halo.addColorStop(0, "rgba(143, 175, 203, 0.65)");
+          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 5.5);
+          halo.addColorStop(0, "rgba(143, 175, 203, 0.28)");
           halo.addColorStop(1, "rgba(143, 175, 203, 0)");
           rctx.beginPath();
-          rctx.arc(railX, y, 9, 0, Math.PI * 2);
+          rctx.arc(railX, y, 5.5, 0, Math.PI * 2);
           rctx.fillStyle = halo;
           rctx.fill();
 
           rctx.beginPath();
-          rctx.arc(railX, y, 2.3, 0, Math.PI * 2);
-          rctx.fillStyle = "#ffffff";
+          rctx.arc(railX, y, 1.5, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(220, 232, 242, 0.82)";
           rctx.fill();
         } else if (p.branchPos > 0) {
           const x = railX + p.branchPos * p.branchLen;
           rctx.beginPath();
-          rctx.arc(x, y, 2, 0, Math.PI * 2);
-          rctx.fillStyle = "#dce8f2";
+          rctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(220, 232, 242, 0.65)";
           rctx.fill();
         } else {
-          const tailY = Math.min(rH, y + 44);
+          const tailY = Math.min(rH, y + 28);
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
           grad.addColorStop(0, "rgba(220, 232, 242, 0)");
-          grad.addColorStop(1, "rgba(220, 232, 242, 0.8)");
+          grad.addColorStop(1, "rgba(220, 232, 242, 0.34)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
           rctx.strokeStyle = grad;
-          rctx.lineWidth = 1.9;
+          rctx.lineWidth = 1.2;
           rctx.stroke();
 
-          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 7.5);
-          halo.addColorStop(0, "rgba(220, 232, 242, 0.5)");
+          const halo = rctx.createRadialGradient(railX, y, 0, railX, y, 5);
+          halo.addColorStop(0, "rgba(220, 232, 242, 0.22)");
           halo.addColorStop(1, "rgba(220, 232, 242, 0)");
           rctx.beginPath();
-          rctx.arc(railX, y, 7.5, 0, Math.PI * 2);
+          rctx.arc(railX, y, 5, 0, Math.PI * 2);
           rctx.fillStyle = halo;
           rctx.fill();
 
           rctx.beginPath();
-          rctx.arc(railX, y, 1.9, 0, Math.PI * 2);
-          rctx.fillStyle = "#f0efeb";
+          rctx.arc(railX, y, 1.4, 0, Math.PI * 2);
+          rctx.fillStyle = "rgba(240, 239, 235, 0.72)";
           rctx.fill();
         }
-      }
-    }
+      }    }
 
     function loopRail(now) {
       railRaf = 0;
@@ -2324,15 +2087,15 @@
     if (type === "bytecode") {
       // 4-cell JVM bytecode shift-register strip (0xCA FE BA BE)
       const bytes = ["CA", "FE", "BA", "BE"];
-      const active = Math.floor(t * 1.4) % bytes.length;
+      const active = Math.floor(t * 0.35) % bytes.length;
       const cellW = 14;
       const gap = 3;
       const startX = 2;
       for (let i = 0; i < bytes.length; i++) {
         const x = startX + i * (cellW + gap);
         const isOn = i === active;
-        ctx.fillStyle = isOn ? "rgba(143, 175, 203, 0.16)" : "#121615";
-        ctx.strokeStyle = isOn ? "#8fafcb" : "rgba(60, 68, 64, 0.85)";
+        ctx.fillStyle = isOn ? "rgba(143, 175, 203, 0.08)" : "#121615";
+        ctx.strokeStyle = isOn ? "rgba(143, 175, 203, 0.48)" : "rgba(60, 68, 64, 0.5)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(x, 3, cellW, h - 6, 3);
@@ -2342,7 +2105,7 @@
         ctx.font = '500 7.5px "IBM Plex Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = isOn ? "#f0efeb" : "#858c88";
+        ctx.fillStyle = isOn ? "rgba(240, 239, 235, 0.82)" : "#6e7571";
         ctx.fillText(bytes[i], x + cellW / 2, h / 2 + 0.5);
       }
       return;
@@ -2359,7 +2122,7 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      const activeIdx = Math.floor(t * 1.2) % tokens.length;
+      const activeIdx = Math.floor(t * 0.3) % tokens.length;
       const step = (w - 16) / tokens.length;
       tokens.forEach((tok, i) => {
         const cx = 8 + step * i + step / 2;
@@ -2391,8 +2154,8 @@
         { x: w / 2, y: h - 6 },
         { x: w - 14, y: h - 6 },
       ];
-      const activeLeaf = Math.floor(t * 1.3) % leaves.length;
-      const phase = (t * 1.3) % 1;
+      const activeLeaf = Math.floor(t * 0.32) % leaves.length;
+      const phase = (t * 0.32) % 1;
 
       leaves.forEach((lf, i) => {
         ctx.beginPath();
@@ -2431,7 +2194,7 @@
         { w: 0.48, color: "#8fafcb" },
         { w: 0.34, color: "#a6ada9" },
       ];
-      const activeCount = 2 + (Math.floor(t * 1.1) % 3);
+      const activeCount = 2 + (Math.floor(t * 0.28) % 3);
       const barH = 3.5;
       const gap = 2.5;
       frames.forEach((f, i) => {

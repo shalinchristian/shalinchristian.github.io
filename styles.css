@@ -41,8 +41,6 @@ body {
   line-height: 1.68;
   color: var(--body);
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(166, 173, 169, 0.11) 1px, transparent 1px);
-  background-size: 28px 28px;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -620,12 +618,17 @@ p {
   background: var(--accent);
   margin-left: 50px;
   vertical-align: middle;
-  animation: blink 1.1s steps(2, start) infinite;
+  opacity: 0.7;
+  animation: blink 2.6s ease-in-out infinite;
 }
 
 @keyframes blink {
-  to {
-    opacity: 0;
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.2;
   }
 }
 
@@ -642,26 +645,13 @@ p {
 }
 
 .live-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 8px rgba(198, 214, 228, 0.8);
+  background: var(--accent);
+  box-shadow: 0 0 4px rgba(143, 175, 203, 0.35);
   display: inline-block;
   flex-shrink: 0;
-  animation: pulse-dot 2.2s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.85);
-  }
 }
 
 /* Skills table */
@@ -724,6 +714,11 @@ p {
   padding: 28px 12px;
   border-bottom: 1px solid var(--rule);
   transition: background-color 0.18s var(--ease);
+}
+
+.timeline-row-cert {
+  grid-template-columns: 230px minmax(0, 1fr) 212px;
+  align-items: start;
 }
 
 .timeline-row:hover {
@@ -1095,6 +1090,31 @@ p {
     padding: 18px 0;
   }
 
+  .timeline-row-cert {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-row-cert .timeline-date {
+    order: 1;
+  }
+
+  .timeline-row-cert .cert-thumb {
+    order: 2;
+    width: 100%;
+    margin: 2px 0 4px;
+  }
+
+  .timeline-row-cert .cert-thumb img {
+    width: 100%;
+    height: auto;
+    max-height: 240px;
+    object-fit: contain;
+  }
+
+  .timeline-row-cert .timeline-body {
+    order: 3;
+  }
+
   .projects-grid {
     grid-template-columns: 1fr;
   }
@@ -1143,10 +1163,10 @@ button:focus-visible {
 
 /* Certificates */
 .cert-thumb {
-  display: inline-block;
-  width: 220px;
+  display: block;
+  width: 100%;
   max-width: 100%;
-  margin-top: 16px;
+  margin-top: 0;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--rule-strong);
@@ -1248,11 +1268,13 @@ body.lightbox-open {
   overflow: hidden;
 }
 
-@media (max-width: 640px) {
-  .cert-thumb {
-    width: 180px;
+@media (max-width: 959px) and (min-width: 769px) {
+  .timeline-row-cert {
+    grid-template-columns: 180px minmax(0, 1fr) 196px;
   }
+}
 
+@media (max-width: 640px) {
   .lightbox {
     padding: 16px;
   }
