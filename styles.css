@@ -5,7 +5,7 @@
   --ink: #f0efeb;
   --body: #d4d6d1;
   --dim: #a6ada9;
-  --faint: #6a716d;
+  --faint: #8b938f;
   --rule: #161a1a;
   --rule-strong: #232929;
   --accent: #8fafcb;
@@ -437,7 +437,7 @@ p {
 }
 
 .compiler-glyph:focus-visible {
-  outline: 2px solid var(--electric);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -627,7 +627,7 @@ p {
 
 .code-stream em {
   font-style: normal;
-  color: #8fb89a;
+  color: #a9c3da;
 }
 
 .code-stream i {
@@ -812,7 +812,7 @@ p {
 
 .project-card {
   background: var(--surface);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
   border-radius: 10px;
   overflow: hidden;
   display: flex;
@@ -1501,6 +1501,8 @@ button:focus-visible {
   width: 100%;
   height: auto;
   border-radius: 3px;
+  filter: brightness(0.86) saturate(0.72);
+  transition: filter 0.16s var(--ease);
 }
 
 .cert-label {
@@ -1515,6 +1517,11 @@ button:focus-visible {
 
 .cert-thumb:hover {
   border-color: var(--accent);
+}
+
+.cert-thumb:hover img,
+.cert-thumb:focus-visible img {
+  filter: brightness(1) saturate(1);
 }
 
 .cert-thumb:hover .cert-label {
