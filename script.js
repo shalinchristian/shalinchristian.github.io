@@ -141,19 +141,19 @@
       }
 
       traces = [
-        route("source", "lexer", "#e07a5f", -6, 0),
-        route("source", "parser", "#5cd6a0", 6, 0),
-        route("lexer", "javac", "#e07a5f", 4, -8),
-        route("parser", "javac", "#5cd6a0", -4, 8),
-        route("javac", "bytecode", "#7aa8e8", -8, 4),
-        route("javac", "jvm", "#5cd6a0", 6, -4),
-        route("bytecode", "jvm", "#7aa8e8", 6, -12),
-        route("bytecode", "jit", "#e07a5f", -4, -4),
-        route("jvm", "interp", "#5cd6a0", 10, -4),
-        route("jvm", "jit", "#e07a5f", -6, 6),
-        route("jvm", "output", "#5cd6a0", 6, -6),
-        route("interp", "output", "#5cd6a0", 0, 8),
-        route("jit", "output", "#e07a5f", 0, -10),
+        route("source", "lexer", "#8fafcb", -6, 0),
+        route("source", "parser", "#c6d6e4", 6, 0),
+        route("lexer", "javac", "#8fafcb", 4, -8),
+        route("parser", "javac", "#c6d6e4", -4, 8),
+        route("javac", "bytecode", "#6f8fab", -8, 4),
+        route("javac", "jvm", "#c6d6e4", 6, -4),
+        route("bytecode", "jvm", "#6f8fab", 6, -12),
+        route("bytecode", "jit", "#8fafcb", -4, -4),
+        route("jvm", "interp", "#c6d6e4", 10, -4),
+        route("jvm", "jit", "#8fafcb", -6, 6),
+        route("jvm", "output", "#c6d6e4", 6, -6),
+        route("interp", "output", "#c6d6e4", 0, 8),
+        route("jit", "output", "#8fafcb", 0, -10),
       ];
 
       pulses = traces.map((t, i) => ({
@@ -199,16 +199,16 @@
         ctx.beginPath();
         ctx.moveTo(t.pts[0].x, t.pts[0].y);
         for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
-        ctx.strokeStyle = "rgba(138, 148, 166, 0.22)";
+        ctx.strokeStyle = "rgba(166, 173, 169, 0.22)";
         ctx.lineWidth = 1.15;
         ctx.stroke();
 
         for (let i = 1; i < t.pts.length - 1; i++) {
           ctx.beginPath();
           ctx.arc(t.pts[i].x, t.pts[i].y, 2.3, 0, Math.PI * 2);
-          ctx.fillStyle = "#06080b";
+          ctx.fillStyle = "#0b0d0c";
           ctx.fill();
-          ctx.strokeStyle = "rgba(138, 148, 166, 0.36)";
+          ctx.strokeStyle = "rgba(166, 173, 169, 0.36)";
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -263,7 +263,7 @@
         const x = n.x - n.w / 2;
         const y = n.y - n.h / 2;
 
-        ctx.strokeStyle = "rgba(138, 148, 166, 0.35)";
+        ctx.strokeStyle = "rgba(166, 173, 169, 0.35)";
         ctx.lineWidth = 1;
         const pinCount = n.big ? 5 : 4;
         for (let i = 0; i < pinCount; i++) {
@@ -281,11 +281,11 @@
         ctx.strokeStyle =
           g > 0.15
             ? n.accent === "green"
-              ? "rgba(92, 214, 160, " + alpha + ")"
+              ? "rgba(198, 214, 228, " + alpha + ")"
               : n.accent === "blue"
               ? "rgba(122, 168, 232, " + alpha + ")"
-              : "rgba(224, 122, 95, " + alpha + ")"
-            : "rgba(56, 68, 88, 0.85)";
+              : "rgba(143, 175, 203, " + alpha + ")"
+            : "rgba(60, 68, 64, 0.85)";
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.roundRect(x, y, n.w, n.h, 4);
@@ -295,7 +295,7 @@
         ctx.beginPath();
         ctx.arc(x + 6, y + 6, 1.4, 0, Math.PI * 2);
         ctx.fillStyle =
-          n.accent === "green" ? "#5cd6a0" : n.accent === "blue" ? "#7aa8e8" : "#e07a5f";
+          n.accent === "green" ? "#c6d6e4" : n.accent === "blue" ? "#6f8fab" : "#8fafcb";
         ctx.fill();
 
         ctx.textAlign = "center";
@@ -354,7 +354,7 @@
       rctx.beginPath();
       rctx.moveTo(railX, 58);
       rctx.lineTo(railX, rH);
-      rctx.strokeStyle = "rgba(138, 148, 166, 0.2)";
+      rctx.strokeStyle = "rgba(166, 173, 169, 0.2)";
       rctx.lineWidth = 1;
       rctx.stroke();
 
@@ -363,9 +363,9 @@
       const pulseY = 74 + progress * (rH - 110);
 
       const pGrad = rctx.createLinearGradient(railX, pulseY - 40, railX, pulseY + 12);
-      pGrad.addColorStop(0, "rgba(224, 122, 95, 0)");
-      pGrad.addColorStop(0.8, "rgba(224, 122, 95, 0.9)");
-      pGrad.addColorStop(1, "rgba(224, 122, 95, 0)");
+      pGrad.addColorStop(0, "rgba(143, 175, 203, 0)");
+      pGrad.addColorStop(0.8, "rgba(143, 175, 203, 0.9)");
+      pGrad.addColorStop(1, "rgba(143, 175, 203, 0)");
       rctx.beginPath();
       rctx.moveTo(railX, pulseY - 40);
       rctx.lineTo(railX, pulseY + 12);
@@ -375,7 +375,7 @@
 
       rctx.beginPath();
       rctx.arc(railX, pulseY, 3, 0, Math.PI * 2);
-      rctx.fillStyle = "#e07a5f";
+      rctx.fillStyle = "#8fafcb";
       rctx.fill();
 
       const targets = document.querySelectorAll("[data-rail], [data-rail-sub]");
@@ -392,20 +392,20 @@
         rctx.moveTo(railX, y - 6);
         rctx.lineTo(railX + 6, y);
         rctx.lineTo(branchEnd, y);
-        rctx.strokeStyle = isMain ? "rgba(224, 122, 95, 0.45)" : "rgba(138, 148, 166, 0.28)";
+        rctx.strokeStyle = isMain ? "rgba(143, 175, 203, 0.45)" : "rgba(166, 173, 169, 0.28)";
         rctx.lineWidth = 1;
         rctx.stroke();
 
         rctx.beginPath();
         rctx.arc(branchEnd, y, 2.3, 0, Math.PI * 2);
-        rctx.fillStyle = "#06080b";
+        rctx.fillStyle = "#0b0d0c";
         rctx.fill();
-        rctx.strokeStyle = isMain ? "#e07a5f" : "rgba(138, 148, 166, 0.5)";
+        rctx.strokeStyle = isMain ? "#8fafcb" : "rgba(166, 173, 169, 0.5)";
         rctx.stroke();
 
         if (wrapLeft > 130) {
           rctx.font = '400 10px "IBM Plex Mono", monospace';
-          rctx.fillStyle = isMain ? "rgba(224, 122, 95, 0.85)" : "rgba(138, 148, 166, 0.55)";
+          rctx.fillStyle = isMain ? "rgba(143, 175, 203, 0.85)" : "rgba(166, 173, 169, 0.55)";
           rctx.textAlign = "left";
           rctx.textBaseline = "middle";
           rctx.fillText(label, branchEnd + 7, y);
@@ -430,23 +430,23 @@
   const RATE_LIMIT_KEY = "gh_api_rl_until";
 
   const LANG_COLORS = {
-    java: "#5cd6a0",
-    kotlin: "#5cd6a0",
-    scala: "#5cd6a0",
-    "c#": "#e07a5f",
-    python: "#e07a5f",
-    "jupyter notebook": "#e07a5f",
-    rust: "#e07a5f",
-    php: "#7aa8e8",
-    javascript: "#7aa8e8",
-    typescript: "#7aa8e8",
-    go: "#7aa8e8",
+    java: "#c6d6e4",
+    kotlin: "#c6d6e4",
+    scala: "#c6d6e4",
+    "c#": "#8fafcb",
+    python: "#8fafcb",
+    "jupyter notebook": "#8fafcb",
+    rust: "#8fafcb",
+    php: "#6f8fab",
+    javascript: "#6f8fab",
+    typescript: "#6f8fab",
+    go: "#6f8fab",
   };
 
   function pickAccent(lang, name) {
     const key = String(lang || "").toLowerCase();
     if (LANG_COLORS[key]) return LANG_COLORS[key];
-    const palette = ["#5cd6a0", "#e07a5f", "#7aa8e8"];
+    const palette = ["#c6d6e4", "#8fafcb", "#6f8fab"];
     let hash = 0;
     const s = String(name || "repo");
     for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
@@ -673,7 +673,7 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+    ctx.fillStyle = "rgba(166, 173, 169, 0.08)";
     for (let gx = 16; gx < w; gx += 22) {
       for (let gy = 16; gy < h; gy += 22) {
         ctx.fillRect(gx, gy, 1, 1);
@@ -697,7 +697,7 @@
       ctx.lineTo(mx, ay);
       ctx.lineTo(mx, by);
       ctx.lineTo(bx, by);
-      ctx.strokeStyle = item.hovered ? "rgba(138, 148, 166, 0.4)" : "rgba(138, 148, 166, 0.24)";
+      ctx.strokeStyle = item.hovered ? "rgba(166, 173, 169, 0.4)" : "rgba(166, 173, 169, 0.24)";
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
@@ -735,8 +735,8 @@
       const bh = Math.round(baseBh * (0.94 + Math.min(n.share, 0.85) * 0.16));
       const nx = n.x * w - bw / 2;
       const ny = n.y * h - bh / 2;
-      ctx.fillStyle = "#0b0f15";
-      ctx.strokeStyle = n.share >= 0.45 ? cfg.color : "rgba(56, 68, 88, 0.9)";
+      ctx.fillStyle = "#121615";
+      ctx.strokeStyle = n.share >= 0.45 ? cfg.color : "rgba(60, 68, 64, 0.9)";
       ctx.lineWidth = n.share >= 0.45 ? 1.2 : 1;
       ctx.beginPath();
       ctx.roundRect(nx, ny, bw, bh, 4);
@@ -748,7 +748,7 @@
       ctx.fillStyle = "#e6ecf5";
       ctx.font = '500 10px "IBM Plex Mono", monospace';
       ctx.fillText(n.label, n.x * w, n.y * h - 5);
-      ctx.fillStyle = "#768296";
+      ctx.fillStyle = "#858c88";
       ctx.font = '400 8.5px "IBM Plex Mono", monospace';
       ctx.fillText(n.sub, n.x * w, n.y * h + 7);
     });
@@ -1142,8 +1142,8 @@
       for (let i = 0; i < bytes.length; i++) {
         const x = startX + i * (cellW + gap);
         const isOn = i === active;
-        ctx.fillStyle = isOn ? "rgba(224, 122, 95, 0.16)" : "#0b0f15";
-        ctx.strokeStyle = isOn ? "#e07a5f" : "rgba(56, 68, 88, 0.85)";
+        ctx.fillStyle = isOn ? "rgba(143, 175, 203, 0.16)" : "#121615";
+        ctx.strokeStyle = isOn ? "#8fafcb" : "rgba(60, 68, 64, 0.85)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(x, 3, cellW, h - 6, 3);
@@ -1153,7 +1153,7 @@
         ctx.font = '500 7.5px "IBM Plex Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = isOn ? "#f4f6f9" : "#768296";
+        ctx.fillStyle = isOn ? "#f0efeb" : "#858c88";
         ctx.fillText(bytes[i], x + cellW / 2, h / 2 + 0.5);
       }
       return;
@@ -1166,7 +1166,7 @@
       ctx.beginPath();
       ctx.moveTo(4, cy);
       ctx.lineTo(w - 4, cy);
-      ctx.strokeStyle = "rgba(138, 148, 166, 0.22)";
+      ctx.strokeStyle = "rgba(166, 173, 169, 0.22)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -1177,8 +1177,8 @@
         const isLit = i === activeIdx;
         const bw = 24;
         const bh = 15;
-        ctx.fillStyle = isLit ? "rgba(92, 214, 160, 0.15)" : "#0b0f15";
-        ctx.strokeStyle = isLit ? "#5cd6a0" : "rgba(56, 68, 88, 0.85)";
+        ctx.fillStyle = isLit ? "rgba(198, 214, 228, 0.15)" : "#121615";
+        ctx.strokeStyle = isLit ? "#c6d6e4" : "rgba(60, 68, 64, 0.85)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3);
@@ -1188,7 +1188,7 @@
         ctx.font = '500 8px "IBM Plex Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = isLit ? "#5cd6a0" : "#8a94a6";
+        ctx.fillStyle = isLit ? "#c6d6e4" : "#a6ada9";
         ctx.fillText(tok, cx, cy + 0.5);
       });
       return;
@@ -1209,7 +1209,7 @@
         ctx.beginPath();
         ctx.moveTo(root.x, root.y);
         ctx.lineTo(lf.x, lf.y);
-        ctx.strokeStyle = i === activeLeaf ? "rgba(224, 122, 95, 0.65)" : "rgba(138, 148, 166, 0.25)";
+        ctx.strokeStyle = i === activeLeaf ? "rgba(143, 175, 203, 0.65)" : "rgba(166, 173, 169, 0.25)";
         ctx.lineWidth = 1;
         ctx.stroke();
       });
@@ -1219,15 +1219,15 @@
       const py = root.y + (target.y - root.y) * phase;
       ctx.beginPath();
       ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#e07a5f";
+      ctx.fillStyle = "#8fafcb";
       ctx.fill();
 
       [root, ...leaves].forEach((pt, idx) => {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, idx === 0 ? 3.2 : 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = "#0b0f15";
+        ctx.fillStyle = "#121615";
         ctx.fill();
-        ctx.strokeStyle = idx === 0 ? "#5cd6a0" : idx - 1 === activeLeaf ? "#e07a5f" : "#626c7d";
+        ctx.strokeStyle = idx === 0 ? "#c6d6e4" : idx - 1 === activeLeaf ? "#8fafcb" : "#6f7672";
         ctx.lineWidth = 1.2;
         ctx.stroke();
       });
@@ -1237,10 +1237,10 @@
     if (type === "stack") {
       // JVM call-stack / heap frame monitor bars
       const frames = [
-        { w: 0.86, color: "#5cd6a0" },
-        { w: 0.64, color: "#7aa8e8" },
-        { w: 0.48, color: "#e07a5f" },
-        { w: 0.34, color: "#8a94a6" },
+        { w: 0.86, color: "#c6d6e4" },
+        { w: 0.64, color: "#6f8fab" },
+        { w: 0.48, color: "#8fafcb" },
+        { w: 0.34, color: "#a6ada9" },
       ];
       const activeCount = 2 + (Math.floor(t * 1.1) % 3);
       const barH = 3.5;
@@ -1248,7 +1248,7 @@
       frames.forEach((f, i) => {
         const y = h - 4 - (i + 1) * (barH + gap) + gap;
         const visible = i < activeCount;
-        ctx.fillStyle = visible ? f.color : "rgba(56, 68, 88, 0.35)";
+        ctx.fillStyle = visible ? f.color : "rgba(60, 68, 64, 0.35)";
         ctx.globalAlpha = visible ? 0.88 : 0.4;
         ctx.beginPath();
         ctx.roundRect(4, y, (w - 8) * f.w, barH, 1.5);
@@ -1269,13 +1269,13 @@
       ctx.beginPath();
       ctx.moveTo(cx - cupW / 2 - 3, h - 1.5);
       ctx.lineTo(cx + cupW / 2 + 3, h - 1.5);
-      ctx.strokeStyle = "rgba(138, 148, 166, 0.55)";
+      ctx.strokeStyle = "rgba(166, 173, 169, 0.55)";
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Cup body
-      ctx.fillStyle = "#0b0f15";
-      ctx.strokeStyle = "rgba(138, 148, 166, 0.7)";
+      ctx.fillStyle = "#121615";
+      ctx.strokeStyle = "rgba(166, 173, 169, 0.7)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.roundRect(cx - cupW / 2, cupTop, cupW, cupH, [1, 1, 5, 5]);
@@ -1296,7 +1296,7 @@
         ctx.beginPath();
         ctx.moveTo(sx, cupTop - 2);
         ctx.quadraticCurveTo(sx + drift, cupTop - 7, sx - drift * 0.6, cupTop - 13);
-        ctx.strokeStyle = i === 1 ? "rgba(224, 122, 95, " + alpha.toFixed(2) + ")" : "rgba(138, 148, 166, " + alpha.toFixed(2) + ")";
+        ctx.strokeStyle = i === 1 ? "rgba(143, 175, 203, " + alpha.toFixed(2) + ")" : "rgba(166, 173, 169, " + alpha.toFixed(2) + ")";
         ctx.lineWidth = 1.1;
         ctx.stroke();
       }
