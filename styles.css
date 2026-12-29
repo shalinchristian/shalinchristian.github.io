@@ -11,8 +11,8 @@
   --accent: #8fafcb;
   --accent-hover: #a9c3da;
   --accent-soft: rgba(143, 175, 203, 0.12);
-  --electric: #34d399;
-  --electric-soft: rgba(52, 211, 153, 0.14);
+  --electric: #3aa0ff;
+  --electric-soft: rgba(58, 160, 255, 0.14);
   --signal: #c6d6e4;
   --signal-soft: rgba(198, 214, 228, 0.12);
   --blue: #6f8fab;
@@ -227,7 +227,7 @@ p {
   padding: 8px 11px;
   border-radius: 6px;
   background: rgba(11, 13, 13, 0.97);
-  border: 1px solid rgba(52, 211, 153, 0.38);
+  border: 1px solid rgba(58, 160, 255, 0.38);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
   opacity: 0;
   transform: translate(-50%, calc(-100% - 10px));
@@ -416,7 +416,7 @@ p {
   height: 6px;
   border-radius: 50%;
   background: var(--electric);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 8px rgba(58, 160, 255, 0.55);
 }
 
 .hero-board-spacer {
@@ -582,7 +582,7 @@ p {
 }
 
 .win-dot:nth-child(3) {
-  background: rgba(52, 211, 153, 0.62);
+  background: rgba(58, 160, 255, 0.62);
 }
 
 .code-window-file {
@@ -636,7 +636,7 @@ p {
 }
 
 .code-line-active {
-  background: rgba(52, 211, 153, 0.055);
+  background: rgba(58, 160, 255, 0.055);
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
@@ -678,7 +678,7 @@ p {
   height: 6px;
   border-radius: 50%;
   background: var(--electric);
-  box-shadow: 0 0 6px rgba(52, 211, 153, 0.5);
+  box-shadow: 0 0 6px rgba(58, 160, 255, 0.5);
   display: inline-block;
   flex-shrink: 0;
 }

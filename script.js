@@ -96,8 +96,8 @@
       surfHi: "#111414",
       ink: "#f0efeb",
       muted: "#a6ada9",
-      accent: "#34d399",
-      reply: "#a7f3d0",
+      accent: "#3aa0ff",
+      reply: "#a8d4ff",
     };
 
     let W = 0;
@@ -500,7 +500,7 @@
         sctx.arc(exitPoint.x, exitPoint.y, isMobile ? 2.2 : 2.8, 0, Math.PI * 2);
         sctx.fillStyle = PALETTE.bg;
         sctx.fill();
-        sctx.strokeStyle = "rgba(52, 211, 153, 0.36)";
+        sctx.strokeStyle = "rgba(58, 160, 255, 0.36)";
         sctx.lineWidth = 1;
         sctx.stroke();
       }
@@ -716,7 +716,7 @@
       if (subPts.length < 2) return;
 
       const isReply = color === PALETTE.reply;
-      const glowRgb = isReply ? "110, 231, 183" : "52, 211, 153";
+      const glowRgb = isReply ? "150, 205, 255" : "58, 160, 255";
       const coreRgb = isReply ? "236, 253, 245" : "209, 250, 229";
       const head = subPts[subPts.length - 1];
 
@@ -945,7 +945,7 @@
           ctx.beginPath();
           ctx.moveTo(t.pts[0].x, t.pts[0].y);
           for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
-          ctx.strokeStyle = "rgba(52, 211, 153, " + Math.min(0.18, g * 0.16).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(58, 160, 255, " + Math.min(0.18, g * 0.16).toFixed(3) + ")";
           ctx.lineWidth = isMobile ? 3 : 3.8;
           ctx.lineJoin = "round";
           ctx.stroke();
@@ -953,7 +953,7 @@
           ctx.beginPath();
           ctx.moveTo(t.pts[0].x, t.pts[0].y);
           for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
-          ctx.strokeStyle = "rgba(52, 211, 153, " + Math.min(0.48, g * 0.44).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(58, 160, 255, " + Math.min(0.48, g * 0.44).toFixed(3) + ")";
           ctx.lineWidth = 1.2;
           ctx.lineJoin = "round";
           ctx.stroke();
@@ -983,7 +983,7 @@
         }
       }
 
-      // 5. Render chips (near-black body, quiet border that brightens in electric emerald when signal passes)
+      // 5. Render chips (near-black body, quiet border that brightens in electric blue when signal passes)
       const rect = heroCanvas.getBoundingClientRect();
       const mx = mouse.x - rect.left;
       const my = mouse.y - rect.top;
@@ -1004,16 +1004,16 @@
         ctx.roundRect(x, y, n.w, n.h, 3.5);
         ctx.fillStyle = PALETTE.surf;
         if (g > 0.12) {
-          ctx.shadowColor = "rgba(52, 211, 153, " + (g * 0.36).toFixed(3) + ")";
+          ctx.shadowColor = "rgba(58, 160, 255, " + (g * 0.36).toFixed(3) + ")";
           ctx.shadowBlur = 10 * g;
         }
         ctx.fill();
 
-        // Border brightens softly in electric emerald when signal passes
+        // Border brightens softly in electric blue when signal passes
         ctx.strokeStyle = isActive
-          ? "rgba(52, 211, 153, 0.82)"
+          ? "rgba(58, 160, 255, 0.82)"
           : g > 0.05
-          ? "rgba(52, 211, 153, " + (0.15 + g * 0.62).toFixed(3) + ")"
+          ? "rgba(58, 160, 255, " + (0.15 + g * 0.62).toFixed(3) + ")"
           : "rgba(166, 173, 169, 0.14)";
         ctx.lineWidth = isActive ? 1.25 : 1;
         ctx.stroke();
@@ -1159,7 +1159,7 @@
 
       rctx.beginPath();
       rctx.arc(railX, scrollTickY, isPhone ? 1.8 : 2.2, 0, Math.PI * 2);
-      rctx.fillStyle = "rgba(52, 211, 153, 0.42)";
+      rctx.fillStyle = "rgba(58, 160, 255, 0.42)";
       rctx.fill();
 
       const targets = Array.from(document.querySelectorAll("[data-rail], [data-rail-sub]")).map((el) => {
@@ -1248,7 +1248,7 @@
         rctx.lineTo(branchEnd, t.y);
         rctx.strokeStyle =
           g > 0.1
-            ? "rgba(52, 211, 153, " + (0.24 + g * 0.56).toFixed(2) + ")"
+            ? "rgba(58, 160, 255, " + (0.24 + g * 0.56).toFixed(2) + ")"
             : t.isMain
             ? "rgba(166, 173, 169, 0.22)"
             : "rgba(166, 173, 169, 0.12)";
@@ -1257,11 +1257,11 @@
 
         rctx.beginPath();
         rctx.arc(branchEnd, t.y, (isPhone ? 1.5 : 2.1) + g * 0.6, 0, Math.PI * 2);
-        rctx.fillStyle = g > 0.2 ? "rgba(52, 211, 153, " + (g * 0.65).toFixed(2) + ")" : "#050606";
+        rctx.fillStyle = g > 0.2 ? "rgba(58, 160, 255, " + (g * 0.65).toFixed(2) + ")" : "#050606";
         rctx.fill();
         rctx.strokeStyle =
           g > 0.15
-            ? "rgba(52, 211, 153, 0.82)"
+            ? "rgba(58, 160, 255, 0.82)"
             : t.isMain
             ? "rgba(143, 175, 203, 0.45)"
             : "rgba(166, 173, 169, 0.22)";
@@ -1287,7 +1287,7 @@
         const x = railX + s.pos * s.branchLen;
         rctx.beginPath();
         rctx.arc(x, y, isPhone ? 1.6 : 2.1, 0, Math.PI * 2);
-        rctx.fillStyle = "#34d399";
+        rctx.fillStyle = "#3aa0ff";
         rctx.fill();
       }
 
@@ -1298,8 +1298,8 @@
         if (p.dir === 1) {
           const tailY = Math.max(navH, y - (isPhone ? 28 : 42));
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
-          grad.addColorStop(0, "rgba(52, 211, 153, 0)");
-          grad.addColorStop(1, "rgba(52, 211, 153, 0.78)");
+          grad.addColorStop(0, "rgba(58, 160, 255, 0)");
+          grad.addColorStop(1, "rgba(58, 160, 255, 0.78)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
@@ -1310,8 +1310,8 @@
           const haloR = isPhone ? 6.5 : 9;
           const halo = rctx.createRadialGradient(railX, y, 0, railX, y, haloR);
           halo.addColorStop(0, "rgba(220, 255, 240, 0.75)");
-          halo.addColorStop(0.38, "rgba(52, 211, 153, 0.42)");
-          halo.addColorStop(1, "rgba(52, 211, 153, 0)");
+          halo.addColorStop(0.38, "rgba(58, 160, 255, 0.42)");
+          halo.addColorStop(1, "rgba(58, 160, 255, 0)");
           rctx.beginPath();
           rctx.arc(railX, y, haloR, 0, Math.PI * 2);
           rctx.fillStyle = halo;
@@ -1330,8 +1330,8 @@
         } else {
           const tailY = Math.min(rH, y + (isPhone ? 24 : 34));
           const grad = rctx.createLinearGradient(railX, tailY, railX, y);
-          grad.addColorStop(0, "rgba(110, 231, 183, 0)");
-          grad.addColorStop(1, "rgba(110, 231, 183, 0.62)");
+          grad.addColorStop(0, "rgba(150, 205, 255, 0)");
+          grad.addColorStop(1, "rgba(150, 205, 255, 0.62)");
           rctx.beginPath();
           rctx.moveTo(railX, tailY);
           rctx.lineTo(railX, y);
@@ -1342,8 +1342,8 @@
           const haloR = isPhone ? 5.5 : 8;
           const halo = rctx.createRadialGradient(railX, y, 0, railX, y, haloR);
           halo.addColorStop(0, "rgba(236, 253, 245, 0.68)");
-          halo.addColorStop(0.4, "rgba(52, 211, 153, 0.32)");
-          halo.addColorStop(1, "rgba(52, 211, 153, 0)");
+          halo.addColorStop(0.4, "rgba(58, 160, 255, 0.32)");
+          halo.addColorStop(1, "rgba(58, 160, 255, 0)");
           rctx.beginPath();
           rctx.arc(railX, y, haloR, 0, Math.PI * 2);
           rctx.fillStyle = halo;
@@ -2155,8 +2155,8 @@
       for (let i = 0; i < bytes.length; i++) {
         const x = padX + i * (cellW + gap);
         const isOn = i === active;
-        ctx.fillStyle = isOn ? "rgba(52, 211, 153, 0.14)" : "#0b0d0d";
-        ctx.strokeStyle = isOn ? "rgba(52, 211, 153, 0.85)" : "rgba(166, 173, 169, 0.28)";
+        ctx.fillStyle = isOn ? "rgba(58, 160, 255, 0.14)" : "#0b0d0d";
+        ctx.strokeStyle = isOn ? "rgba(58, 160, 255, 0.85)" : "rgba(166, 173, 169, 0.28)";
         ctx.lineWidth = isOn ? 1.2 : 1;
         ctx.beginPath();
         ctx.roundRect(x, 3, cellW, h - 6, 3.5);
@@ -2195,8 +2195,8 @@
         const isLit = i === activeIdx;
         const bw = 31;
         const bh = 19;
-        ctx.fillStyle = isLit ? "rgba(52, 211, 153, 0.14)" : "#0b0d0d";
-        ctx.strokeStyle = isLit ? "rgba(52, 211, 153, 0.85)" : "rgba(166, 173, 169, 0.32)";
+        ctx.fillStyle = isLit ? "rgba(58, 160, 255, 0.14)" : "#0b0d0d";
+        ctx.strokeStyle = isLit ? "rgba(58, 160, 255, 0.85)" : "rgba(166, 173, 169, 0.32)";
         ctx.lineWidth = isLit ? 1.2 : 1;
         ctx.beginPath();
         ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3.5);
@@ -2213,7 +2213,7 @@
     }
 
     if (type === "ast") {
-      // Minimal AST tree with electric emerald traversal pulse
+      // Minimal AST tree with electric blue traversal pulse
       const root = { x: w / 2, y: 7 };
       const leaves = [
         { x: 16, y: h - 7 },
@@ -2227,7 +2227,7 @@
         ctx.beginPath();
         ctx.moveTo(root.x, root.y);
         ctx.lineTo(lf.x, lf.y);
-        ctx.strokeStyle = i === activeLeaf ? "rgba(52, 211, 153, 0.72)" : "rgba(166, 173, 169, 0.3)";
+        ctx.strokeStyle = i === activeLeaf ? "rgba(58, 160, 255, 0.72)" : "rgba(166, 173, 169, 0.3)";
         ctx.lineWidth = i === activeLeaf ? 1.35 : 1.1;
         ctx.stroke();
       });
@@ -2237,8 +2237,8 @@
       const py = root.y + (target.y - root.y) * phase;
       const halo = ctx.createRadialGradient(px, py, 0, px, py, 6);
       halo.addColorStop(0, "rgba(236, 253, 245, 0.9)");
-      halo.addColorStop(0.45, "rgba(52, 211, 153, 0.55)");
-      halo.addColorStop(1, "rgba(52, 211, 153, 0)");
+      halo.addColorStop(0.45, "rgba(58, 160, 255, 0.55)");
+      halo.addColorStop(1, "rgba(58, 160, 255, 0)");
       ctx.beginPath();
       ctx.arc(px, py, 6, 0, Math.PI * 2);
       ctx.fillStyle = halo;
@@ -2246,7 +2246,7 @@
 
       ctx.beginPath();
       ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#ecfdf5";
+      ctx.fillStyle = "#eef6ff";
       ctx.fill();
 
       const leafColors = ["#9aa8d6", "#cbb38a", "#8fb89a"];
@@ -2255,7 +2255,7 @@
         ctx.arc(pt.x, pt.y, idx === 0 ? 4.2 : 3.4, 0, Math.PI * 2);
         ctx.fillStyle = "#0b0d0d";
         ctx.fill();
-        ctx.strokeStyle = idx === 0 ? "#8fafcb" : idx - 1 === activeLeaf ? "#34d399" : leafColors[idx - 1];
+        ctx.strokeStyle = idx === 0 ? "#8fafcb" : idx - 1 === activeLeaf ? "#3aa0ff" : leafColors[idx - 1];
         ctx.lineWidth = 1.4;
         ctx.stroke();
       });
@@ -2265,7 +2265,7 @@
     if (type === "stack") {
       // JVM call-stack / heap frame monitor bars
       const frames = [
-        { w: 0.88, color: "#34d399" },
+        { w: 0.88, color: "#3aa0ff" },
         { w: 0.68, color: "#8fafcb" },
         { w: 0.52, color: "#cbb38a" },
         { w: 0.36, color: "#8fb89a" },
@@ -2315,7 +2315,7 @@
       ctx.arc(cx + cupW / 2 + 1, cupTop + cupH / 2 - 0.5, 4.5, -Math.PI / 2, Math.PI / 2);
       ctx.stroke();
 
-      // 3 smooth steam wisps (center wisp electric emerald)
+      // 3 smooth steam wisps (center wisp electric blue)
       for (let i = 0; i < 3; i++) {
         const sx = cx - 5 + i * 5;
         const drift = Math.sin(t * 2.1 + i * 1.6) * 2;
@@ -2326,7 +2326,7 @@
         ctx.quadraticCurveTo(sx + drift, cupTop - 9, sx - drift * 0.6, cupTop - 16.5);
         ctx.strokeStyle =
           i === 1
-            ? "rgba(52, 211, 153, " + alpha.toFixed(2) + ")"
+            ? "rgba(58, 160, 255, " + alpha.toFixed(2) + ")"
             : "rgba(203, 179, 138, " + (alpha * 0.85).toFixed(2) + ")";
         ctx.lineWidth = 1.35;
         ctx.stroke();
