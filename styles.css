@@ -5,7 +5,7 @@
   --ink: #f0efeb;
   --body: #d4d6d1;
   --dim: #a6ada9;
-  --faint: #6a716d;
+  --faint: #7c8480;
   --rule: #161a1a;
   --rule-strong: #232929;
   --accent: #8fafcb;
@@ -57,6 +57,28 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+main:focus {
+  outline: none;
 }
 
 .wrap {
@@ -1600,4 +1622,35 @@ body.lightbox-open {
   border: 1px solid var(--accent);
   border-radius: 4px;
   vertical-align: 1px;
+}
+
+/* Phone tap targets */
+@media (max-width: 640px) {
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn {
+    height: 44px;
+  }
+
+  .glyph-hero {
+    height: 45px;
+    margin: -10.5px 0;
+  }
+
+  .pill-link,
+  .live-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+  }
 }

@@ -31,12 +31,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <canvas id="rail-canvas" class="rail-canvas" aria-hidden="true"></canvas>
 
     <header class="site-header" id="top-nav">
@@ -70,7 +71,7 @@
       </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section id="home" class="hero">
         <canvas id="hero-circuit" class="hero-circuit" aria-hidden="true"></canvas>
         <div id="chip-tooltip" class="chip-tooltip" role="tooltip" aria-hidden="true"></div>
@@ -188,7 +189,7 @@
       <section id="skills" class="section" data-rail="02 skills">
         <div class="wrap">
           <div class="section-head reveal">
-            <p class="section-eyebrow">SKILLS</p>
+            <h2 class="section-eyebrow">SKILLS</h2>
             <canvas
               class="compiler-glyph glyph-inline"
               data-glyph="ast"
@@ -274,7 +275,7 @@
 
       <section id="experience" class="section" data-rail="03 experience">
         <div class="wrap">
-          <p class="section-eyebrow reveal">EXPERIENCE</p>
+          <h2 class="section-eyebrow reveal">EXPERIENCE</h2>
           <div class="timeline-list">
             <article class="timeline-row timeline-row-cert reveal" data-rail-sub="E1 gssoc">
               <p class="timeline-date">May 2026 - August 2026</p>
@@ -310,7 +311,7 @@
 
       <section id="education" class="section" data-rail="04 education">
         <div class="wrap">
-          <p class="section-eyebrow reveal">EDUCATION</p>
+          <h2 class="section-eyebrow reveal">EDUCATION</h2>
           <div class="timeline-list">
             <article class="timeline-row reveal" data-rail-sub="D1 mca">
               <p class="timeline-date">2025-2027</p>
@@ -339,7 +340,7 @@
       <section id="projects" class="section" data-rail="05 projects">
         <div class="wrap">
           <div class="section-head reveal">
-            <p class="section-eyebrow">PROJECTS</p>
+            <h2 class="section-eyebrow">PROJECTS</h2>
             <canvas
               class="compiler-glyph glyph-inline"
               data-glyph="stack"

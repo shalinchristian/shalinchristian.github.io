@@ -38,6 +38,13 @@
         mobileNav.classList.remove("open");
       });
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+        navToggle.setAttribute("aria-expanded", "false");
+        mobileNav.classList.remove("open");
+        navToggle.focus();
+      }
+    });
   }
 
   // 2. Scroll reveal
@@ -292,6 +299,51 @@
           procPhase: 0,
         };
       });
+
+      // Keep the board clear of the hero headline on laptop widths
+      if (!isMobile) {
+        const title = document.querySelector(".hero-title");
+        const canvasRect = heroCanvas.getBoundingClientRect();
+        let textRight = -Infinity;
+        let textTop = Infinity;
+        let textBottom = -Infinity;
+        if (title) {
+          const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+          let textNode;
+          while ((textNode = walker.nextNode())) {
+            const range = document.createRange();
+            range.selectNodeContents(textNode);
+            for (const rect of range.getClientRects()) {
+              if (rect.width < 1) continue;
+              textRight = Math.max(textRight, rect.right - canvasRect.left);
+              textTop = Math.min(textTop, rect.top - canvasRect.top);
+              textBottom = Math.max(textBottom, rect.bottom - canvasRect.top);
+            }
+          }
+        }
+        const nearTitle = nodes.filter((n) => n.y + n.h / 2 > textTop - 4 && n.y - n.h / 2 < textBottom + 4);
+        if (nearTitle.length > 0 && textRight > -Infinity) {
+          const gap = 20;
+          const edgePad = 8;
+          let leftMost = Math.min(...nearTitle.map((n) => n.x - n.w / 2));
+          const minLeft = textRight + gap;
+          if (leftMost < minLeft) {
+            const rightMost = Math.max(...nodes.map((n) => n.x + n.w / 2));
+            const shift = Math.min(minLeft - leftMost, Math.max(0, W - edgePad - rightMost));
+            for (const n of nodes) n.x += shift;
+            leftMost += shift;
+            if (leftMost < minLeft) {
+              // Not enough room to slide, so squeeze the board toward the right edge
+              const anchor = W - edgePad;
+              const scale = (anchor - minLeft) / (anchor - leftMost);
+              for (const n of nodes) {
+                const left = n.x - n.w / 2;
+                n.x = anchor - (anchor - left) * scale + n.w / 2;
+              }
+            }
+          }
+        }
+      }
 
       nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
 
@@ -1032,11 +1084,11 @@
         ctx.font = (n.big ? "600 " : "500 ") + (isMobile ? "9px" : W < 960 ? "10px" : "11px") + ' "IBM Plex Mono", monospace';
         ctx.fillText(n.label, n.x, n.y - (isMobile ? 4 : 5));
 
-        const subAlpha = Math.min(0.86, 0.45 + g * 0.38);
+        const subAlpha = Math.min(0.95, 0.85 + g * 0.1);
         ctx.fillStyle = g > 0.25
           ? "rgba(167, 243, 208, " + subAlpha.toFixed(3) + ")"
-          : "rgba(143, 175, 203, " + (subAlpha * 0.85).toFixed(3) + ")";
-        ctx.font = "400 " + (isMobile ? "7.5px" : W < 960 ? "8.5px" : "9px") + ' "IBM Plex Mono", monospace';
+          : "rgba(143, 175, 203, " + subAlpha.toFixed(3) + ")";
+        ctx.font = "400 " + (isMobile ? "9px" : W < 960 ? "8.5px" : "9px") + ' "IBM Plex Mono", monospace';
         ctx.fillText(n.sub, n.x, n.y + (isMobile ? 6.5 : 8.5));
       }
     }
@@ -1076,6 +1128,9 @@
     document.addEventListener("visibilitychange", syncHeroLoop);
     resizeHero();
     window.addEventListener("resize", resizeHero);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(resizeHero);
+    }
     syncHeroLoop();
   }
 
@@ -1274,7 +1329,7 @@
               ? "rgba(167, 243, 208, " + (0.72 + g * 0.28).toFixed(2) + ")"
               : t.isMain
               ? "rgba(143, 175, 203, 0.82)"
-              : "rgba(166, 173, 169, 0.5)";
+              : "rgba(166, 173, 169, 0.75)";
           rctx.textAlign = "left";
           rctx.textBaseline = "middle";
           rctx.fillText(t.label, branchEnd + 7, t.y);
@@ -2132,12 +2187,16 @@
 
   function setupGlyphCanvas(item) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (item.canvas.width !== item.w * dpr || item.canvas.height !== item.h * dpr) {
+    // On phones the hero badges get taller transparent padding so they are easier to tap
+    const padY = item.type === "bytecode" && window.innerWidth <= 640 ? 12 : 0;
+    const canvasH = item.h + padY * 2;
+    if (item.canvas.width !== item.w * dpr || item.canvas.height !== canvasH * dpr) {
       item.canvas.width = item.w * dpr;
-      item.canvas.height = item.h * dpr;
+      item.canvas.height = canvasH * dpr;
     }
     item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    item.ctx.clearRect(0, 0, item.w, item.h);
+    item.ctx.clearRect(0, 0, item.w, canvasH);
+    item.ctx.translate(0, padY);
   }
 
   function drawGlyph(item, t) {
@@ -2156,7 +2215,7 @@
         const x = padX + i * (cellW + gap);
         const isOn = i === active;
         ctx.fillStyle = isOn ? "rgba(58, 160, 255, 0.14)" : "#0b0d0d";
-        ctx.strokeStyle = isOn ? "rgba(58, 160, 255, 0.85)" : "rgba(166, 173, 169, 0.28)";
+        ctx.strokeStyle = isOn ? "rgba(58, 160, 255, 0.85)" : "rgba(166, 173, 169, 0.5)";
         ctx.lineWidth = isOn ? 1.2 : 1;
         ctx.beginPath();
         ctx.roundRect(x, 3, cellW, h - 6, 3.5);
@@ -2391,7 +2450,33 @@
     const cx = r.left + r.width / 2;
     const halfW = Math.min(135, (glyphTooltip.offsetWidth || 240) / 2);
     const clampedX = Math.max(halfW + 12, Math.min(window.innerWidth - halfW - 12, cx));
-    const placeBelow = r.top < 90;
+    let placeBelow = r.top < 90;
+    glyphTooltip.style.width = "";
+    glyphTooltip.style.maxWidth = "";
+    glyphTooltip.style.transform = "";
+
+    // On phones the hero badges sit right above the headline, so open above them
+    if (window.innerWidth <= 640 && el.classList.contains("glyph-hero")) {
+      glyphTooltip.style.width = "max-content";
+      glyphTooltip.style.maxWidth = Math.min(270, window.innerWidth - 24) + "px";
+      const half = glyphTooltip.offsetWidth / 2;
+      glyphTooltip.style.left = Math.max(half + 12, Math.min(window.innerWidth - half - 12, cx)) + "px";
+      const header = document.querySelector(".site-header");
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      const tipH = glyphTooltip.offsetHeight;
+      let top = r.top - 8 - tipH;
+      if (top < headerBottom + 4) {
+        // Not enough room above the badges, so sit just under the header but above the headline
+        const title = document.querySelector(".hero-title");
+        const titleTop = title ? title.getBoundingClientRect().top : r.bottom + 12;
+        top = Math.max(4, Math.min(headerBottom + 4, titleTop - 4 - tipH));
+      }
+      glyphTooltip.style.top = top + "px";
+      glyphTooltip.style.transform = "translate(-50%, 0)";
+      glyphTooltip.classList.remove("is-below");
+      return;
+    }
+
     glyphTooltip.style.left = clampedX + "px";
     glyphTooltip.style.top = (placeBelow ? r.bottom : r.top) + "px";
     glyphTooltip.classList.toggle("is-below", placeBelow);
