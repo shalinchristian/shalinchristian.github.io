@@ -2538,4 +2538,60 @@
     document.addEventListener("visibilitychange", syncGlyphsLoop);
     syncGlyphsLoop();
   }
+
+  // Certificates: open thumbnail in a simple lightbox
+  const certLinks = document.querySelectorAll(".cert-thumb");
+  const lightbox = document.getElementById("cert-lightbox");
+
+  if (lightbox && certLinks.length > 0) {
+    const lightboxImg = lightbox.querySelector(".lightbox-img");
+    const lightboxLink = lightbox.querySelector(".lightbox-link");
+    const lightboxClose = lightbox.querySelector(".lightbox-close");
+    let lastCert = null;
+
+    function openLightbox(link) {
+      const thumb = link.querySelector("img");
+      lastCert = link;
+      lightboxImg.src = link.dataset.cert;
+      lightboxImg.alt = thumb.alt;
+      lightboxLink.href = link.href;
+      lightbox.hidden = false;
+      document.body.classList.add("lightbox-open");
+      lightboxClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.hidden = true;
+      document.body.classList.remove("lightbox-open");
+      lightboxImg.src = "";
+      if (lastCert) lastCert.focus();
+    }
+
+    certLinks.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        openLightbox(link);
+      });
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightbox.hidden) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "Tab") {
+        // keep focus inside the lightbox
+        const items = [lightboxClose, lightboxLink];
+        const i = items.indexOf(document.activeElement);
+        e.preventDefault();
+        const next = e.shiftKey ? i - 1 : i + 1;
+        items[(next + items.length) % items.length].focus();
+      }
+    });
+  }
 })();
