@@ -66,51 +66,6 @@ p {
   padding: 0 28px;
 }
 
-/* Custom cursor */
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  transition: opacity 0.2s var(--ease), width 0.2s var(--ease), height 0.2s var(--ease),
-    border-color 0.2s var(--ease), background-color 0.2s var(--ease);
-}
-
-.cursor-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ink);
-  transform: translate(-50%, -50%);
-}
-
-.cursor-ring {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid rgba(244, 246, 249, 0.28);
-  transform: translate(-50%, -50%);
-}
-
-body.has-cursor .cursor-dot,
-body.has-cursor .cursor-ring {
-  opacity: 1;
-}
-
-body.cursor-hover .cursor-ring {
-  width: 38px;
-  height: 38px;
-  border-color: var(--accent);
-  background: rgba(224, 122, 95, 0.08);
-}
-
-body.cursor-hover .cursor-dot {
-  background: var(--accent);
-}
-
 /* Left vertical circuit rail */
 .rail-canvas {
   position: fixed;
@@ -1135,10 +1090,5 @@ button:focus-visible {
   .code-cursor,
   .live-dot {
     animation: none;
-  }
-
-  .cursor-dot,
-  .cursor-ring {
-    display: none;
   }
 }

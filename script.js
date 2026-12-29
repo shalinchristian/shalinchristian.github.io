@@ -59,49 +59,12 @@
     revealEls.forEach((el) => io.observe(el));
   }
 
-  // 3. Custom cursor (desktop fine pointer only)
-  const cursorDot = document.querySelector(".cursor-dot");
-  const cursorRing = document.querySelector(".cursor-ring");
-  const mouse = { x: -999, y: -999, rx: -999, ry: -999, active: false };
-
-  if (isFinePointer && !prefersReduced && cursorDot && cursorRing) {
-    window.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      if (!mouse.active) {
-        mouse.rx = mouse.x;
-        mouse.ry = mouse.y;
-        mouse.active = true;
-        document.body.classList.add("has-cursor");
-      }
-      cursorDot.style.left = mouse.x + "px";
-      cursorDot.style.top = mouse.y + "px";
-    });
-
-    document.addEventListener("mouseleave", () => {
-      mouse.active = false;
-      document.body.classList.remove("has-cursor");
-    });
-
-    const interactiveSel = "a, button, .project-card, .skill-tag";
-    document.addEventListener("mouseover", (e) => {
-      if (e.target.closest(interactiveSel)) document.body.classList.add("cursor-hover");
-    });
-    document.addEventListener("mouseout", (e) => {
-      if (e.target.closest(interactiveSel)) document.body.classList.remove("cursor-hover");
-    });
-
-    function tickCursor() {
-      if (mouse.active) {
-        mouse.rx += (mouse.x - mouse.rx) * 0.18;
-        mouse.ry += (mouse.y - mouse.ry) * 0.18;
-        cursorRing.style.left = mouse.rx + "px";
-        cursorRing.style.top = mouse.ry + "px";
-      }
-      requestAnimationFrame(tickCursor);
-    }
-    requestAnimationFrame(tickCursor);
-  }
+  // 3. Track the mouse for the hero hover glow
+  const mouse = { x: -999, y: -999 };
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
 
   // 4. Hero Java Compiler & Interpreter PCB Circuit Board
   const heroCanvas = document.getElementById("hero-circuit");
